@@ -10,6 +10,7 @@ import urllib.parse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app import maintenance
+from app.version import VERSION
 
 
 def read_backup(path):
@@ -54,7 +55,7 @@ def main(argv=None):
         elif args.command == "restore":
             result = maintenance.restore(read_backup(args.archive), args.to)
         else:
-            result = maintenance.diagnose(args.root / "data/projects", args.root / "data/history", threading.RLock(), "1.0.0", args.profile)
+            result = maintenance.diagnose(args.root / "data/projects", args.root / "data/history", threading.RLock(), VERSION, args.profile)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result.get("automatedChecksPassed") is False else 0
     except (OSError, ValueError) as exc:

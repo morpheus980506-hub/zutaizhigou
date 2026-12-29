@@ -36,6 +36,7 @@ os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
 from app import ai, engine, assurance, workflow, maintenance  # noqa: E402
+from app.version import VERSION  # noqa: E402
 
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "data" / "samples"
@@ -45,7 +46,6 @@ SAMPLE_ORDER = ["pump_station", "cold_station", "building_distribution"]
 PID_RE = r"pjt_[a-f0-9]{10}"
 _SAMPLE_ID_RE = re.compile(r"^[a-z0-9_]{1,40}$")
 _PROJECT_LOCK = threading.RLock()
-VERSION = "1.0.0"
 
 
 # ----------------------------------------------------------------------------
