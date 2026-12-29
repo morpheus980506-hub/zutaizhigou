@@ -1,0 +1,262 @@
+{
+  "name": "光储充与后备供电（合成结构验证）",
+  "industry": "合成结构测试",
+  "requirement": "监测设备测量值，生成运行总览、阈值告警和趋势；结构与点位绑定须可复核。",
+  "devices": [
+    {
+      "id": "D000",
+      "name": "incoming-0",
+      "type": "incoming"
+    },
+    {
+      "id": "D001",
+      "name": "busbar-1",
+      "type": "busbar"
+    },
+    {
+      "id": "D002",
+      "name": "pv-2",
+      "type": "pv"
+    },
+    {
+      "id": "D003",
+      "name": "inverter-3",
+      "type": "inverter"
+    },
+    {
+      "id": "D004",
+      "name": "storage-4",
+      "type": "storage"
+    },
+    {
+      "id": "D005",
+      "name": "ups-5",
+      "type": "ups"
+    },
+    {
+      "id": "D006",
+      "name": "meter-6",
+      "type": "meter"
+    },
+    {
+      "id": "D007",
+      "name": "load-7",
+      "type": "load"
+    }
+  ],
+  "points": [
+    {
+      "deviceId": "D000",
+      "tag": "P",
+      "name": "incoming-0P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D000",
+      "tag": "TEMP",
+      "name": "incoming-0TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "P",
+      "name": "busbar-1P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "TEMP",
+      "name": "busbar-1TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "P",
+      "name": "pv-2P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "TEMP",
+      "name": "pv-2TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "P",
+      "name": "inverter-3P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "TEMP",
+      "name": "inverter-3TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D004",
+      "tag": "P",
+      "name": "storage-4P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D004",
+      "tag": "TEMP",
+      "name": "storage-4TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D005",
+      "tag": "P",
+      "name": "ups-5P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D005",
+      "tag": "TEMP",
+      "name": "ups-5TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D006",
+      "tag": "P",
+      "name": "meter-6P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D006",
+      "tag": "TEMP",
+      "name": "meter-6TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D007",
+      "tag": "P",
+      "name": "load-7P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D007",
+      "tag": "TEMP",
+      "name": "load-7TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    }
+  ],
+  "connections": [
+    {
+      "from": "D000",
+      "to": "D001",
+      "kind": "electrical"
+    },
+    {
+      "from": "D002",
+      "to": "D003",
+      "kind": "electrical"
+    },
+    {
+      "from": "D003",
+      "to": "D001",
+      "kind": "electrical"
+    },
+    {
+      "from": "D004",
+      "to": "D001",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D005",
+      "kind": "electrical"
+    },
+    {
+      "from": "D005",
+      "to": "D006",
+      "kind": "electrical"
+    },
+    {
+      "from": "D006",
+      "to": "D007",
+      "kind": "electrical"
+    }
+  ]
+}

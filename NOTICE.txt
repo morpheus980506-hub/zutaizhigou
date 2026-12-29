@@ -1,0 +1,4 @@
+原始原型代码与既有素材来自用户提供的初始材料。
+后续增强使用 AI 辅助开发，公开发布检查见 docs/RELEASE_CHECK.md，界面约定见 docs/UI_DESIGN.md。
+未为原始代码新增开源许可或验证其权属，团队应据实确认来源与实际贡献。
+源码仓库不包含运行时。Windows 便携 Release 沿用原包中的 Python 运行时并保留 runtime/python/LICENSE.txt。

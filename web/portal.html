@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>能源管理平台 · 嵌入示例</title>
+  <style>
+    :root { --ink:#16283c; --muted:#6d8196; --line:#e2e9f1; --bg:#f2f6fa; --brand:#175d8d; --accent:#0d9e8a; --card:#fff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .portal { display: flex; min-height: 100vh; }
+    .side { width: 218px; flex: none; background: linear-gradient(180deg, #0e2b43, #0b2236); color: #d7e4ef; display: flex; flex-direction: column; padding: 22px 14px 16px; position: sticky; top: 0; height: 100vh; }
+    .s-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+    .s-logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #28c4ad, #1576a4); display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #04222a; letter-spacing: -.02em; }
+    .s-brand b { display: block; font-size: 13px; letter-spacing: .04em; color: #f0f7fc; }
+    .s-brand small { display: block; margin-top: 2px; font-size: 9px; letter-spacing: .08em; color: #7895ab; }
+    .s-label { padding: 12px 10px 8px; font-size: 9px; color: #63839a; letter-spacing: .14em; }
+    .s-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .s-nav a { display: flex; align-items: center; gap: 9px; text-decoration: none; font-size: 12px; padding: 10px 11px; border-radius: 8px; color: #b7cbda; }
+    .s-nav a:hover { background: rgba(255,255,255,.05); color: #e5f0f8; }
+    .s-nav a.on { background: rgba(46, 230, 197, .11); color: #82f0dd; font-weight: 600; box-shadow: inset 2px 0 0 #2ee6c5; }
+    .s-nav svg { width: 14px; height: 14px; flex: none; opacity: .85; }
+    .s-foot { margin-top: auto; padding: 12px 10px 0; font-size: 10px; line-height: 1.7; color: #63839a; border-top: 1px solid rgba(255,255,255,.08); }
+    .s-foot b { display: block; color: #9ab4c8; font-weight: 500; margin-bottom: 1px; }
+    .pmain { flex: 1; min-width: 0; padding: 24px 30px 36px; }
+    .p-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .p-crumb { font-size: 11px; color: var(--muted); margin-bottom: 7px; letter-spacing: .02em; }
+    .p-top h1 { margin: 0; font-size: 21px; letter-spacing: -.01em; font-weight: 650; }
+    .p-user { display: flex; align-items: center; gap: 10px; flex: none; padding-top: 4px; }
+    .p-user .avatar { width: 32px; height: 32px; border-radius: 50%; background: #d9e9f5; color: #175d8d; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+    .p-user b { display: block; font-size: 11.5px; font-weight: 600; }
+    .p-user small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
+    .p-user .bell { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: #6d8196; margin-right: 4px; }
+    .p-banner { display: flex; align-items: flex-start; gap: 9px; background: #edf3f9; border: 1px solid #dbe7f1; border-radius: 10px; padding: 10px 14px; font-size: 11.5px; line-height: 1.75; color: #435a70; margin-bottom: 16px; }
+    .p-banner svg { flex: none; margin-top: 1px; color: #175d8d; }
+    .p-banner b { color: #173e5f; font-weight: 650; }
+    .p-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .p-card { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px; display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .p-card .ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: #e8f6f3; color: var(--accent); }
+    .p-card:nth-child(2) .ico { background: #eaf2fc; color: #2b6ea8; }
+    .p-card:nth-child(3) .ico { background: #f4effc; color: #7055aa; }
+    .p-card small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .p-card b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; box-shadow: 0 10px 28px rgba(21, 52, 80, .05); }
+    .p-wrap-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 15px 18px; border-bottom: 1px solid #edf1f6; }
+    .p-wrap-head h2 { margin: 0 0 3px; font-size: 14px; font-weight: 650; }
+    .p-wrap-head p { margin: 0; font-size: 10.5px; color: var(--muted); }
+    .p-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .p-chips button { border: 1px solid #dce6ef; background: #f7f9fc; color: #50677c; font-size: 10.5px; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-family: inherit; }
+    .p-chips button:hover { border-color: #a9c5da; color: #1a4f77; }
+    .p-chips button.on { background: #155a84; border-color: #155a84; color: #fff; }
+    .frame-wrap { background: #07131d; height: 78vh; min-height: 620px; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .p-fine { margin: 11px 2px 0; font-size: 10.5px; line-height: 1.75; color: #7d90a3; }
+    .p-fine code { font-family: Consolas, "Cascadia Mono", monospace; background: #e7eef5; padding: 1px 5px; border-radius: 4px; font-size: 10px; color: #33536d; }
+    .p-error { background: #fff3f3; border: 1px solid #f3d2d2; color: #9a3f45; padding: 12px 16px; border-radius: 10px; font-size: 12px; margin-bottom: 14px; display: none; }
+    @media (max-width: 1080px) { .p-cards { grid-template-columns: 1fr; } .side { width: 190px; } .pmain { padding: 20px 20px 30px; } }
+    @media (max-width: 760px) {
+      .side { display: none; } .pmain { padding: 16px 13px 24px; }
+      .p-user .u-text, .p-user .bell { display: none; } .p-top h1 { font-size: 18px; }
+      .frame-wrap { height: 74vh; min-height: 540px; } .p-wrap-head { padding: 12px 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal">
+    <aside class="side">
+      <div class="s-brand">
+        <div class="s-logo">能</div>
+        <div><b>星海能源管理平台</b><small>XINGHAI EMS · V3.2</small></div>
+      </div>
+      <div class="s-label">工作空间</div>
+      <ul class="s-nav">
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></svg>总览驾驶舱</a></li>
+        <li><a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 19.5h17M5 15.5l4.2-4.6 3.4 2.7L18.8 6"/><path d="M15.2 6h3.8v3.8"/></svg>能源监测</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>能耗分析</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.4c0 4.4 3 7.9 7.5 9.6 4.5-1.7 7.5-5.2 7.5-9.6V6z"/><path d="m8.6 12 2.4 2.4 4.5-4.8"/></svg>运维工单</a></li>
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg>报表中心</a></li>
+      </ul>
+      <div class="s-label">管理</div>
+      <ul class="s-nav">
+        <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"/></svg>系统设置</a></li>
+      </ul>
+      <div class="s-foot"><b>集成示例 · Demo Portal</b>这是模拟的第三方业务系统页面，仅用于演示嵌入能力，不代表真实生产企业。</div>
+    </aside>
+    <main class="pmain">
+      <div class="p-top">
+        <div><div class="p-crumb">能源管理 / 能源监测 / 组态监控</div><h1 id="pTitle">能源监测 · 正在载入…</h1></div>
+        <div class="p-user">
+          <span class="bell"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span>
+          <div class="avatar">运</div>
+          <div class="u-text"><b>运维值班员</b><small>能源管理中心</small></div>
+        </div>
+      </div>
+      <div class="p-banner">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.6"/></svg>
+        <div><b>第三方门户嵌入示例。</b>下面这张监控画面并不是本平台开发的页面，而是由「组态智构」根据需求与对象表生成后，通过一段 <b>iframe</b> 只读嵌入到当前业务系统中。嵌入页保留实时数据与页面切换，隐藏编辑能力。</div>
+      </div>
+      <div class="p-error" id="pError"></div>
+      <div class="p-cards">
+        <div class="p-card"><div class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></div><div><small>已接入组态工程</small><b id="cProject">载入中…</b></div></div>
+        <div class="p-card"><div class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.5h17"/></svg></div><div><small>可切换组态页面</small><b id="cPages">载入中…</b></div></div>
+        <div class="p-card"><div class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></div><div><small>集成方式</small><b>iframe 只读嵌入 · 实时数据</b></div></div>
+      </div>
+      <section class="p-wrap">
+        <div class="p-wrap-head">
+          <div><h2>组态监控画面</h2><p>由组态智构生成并嵌入 · 无需离开当前业务系统</p></div>
+          <div class="p-chips" id="pChips"></div>
+        </div>
+        <div class="frame-wrap">
+          <iframe id="embedFrame" title="组态智构嵌入画面" loading="lazy" allowfullscreen></iframe>
+        </div>
+      </section>
+      <p class="p-fine">集成方只需复制工作台「嵌入集成」给出的 iframe 片段并把 <code>src</code> 指向部署地址；这里的宿主页、侧栏与业务卡片均为演示用静态外壳，未改动嵌入页面内容。</p>
+    </main>
+  </div>
+  <script>
+    (function () {
+      function $(s) { return document.querySelector(s); }
+      var m = location.pathname.match(/\/portal-demo\/(pjt_[a-z0-9]+)/i);
+      var frame = $('#embedFrame');
+      if (!m) { showErr('缺少工程编号，无法加载嵌入示例。'); return; }
+      var pid = m[1];
+      fetch('/api/projects/' + encodeURIComponent(pid), { cache: 'no-store' }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (!res.ok || !res.d.ok) throw new Error((res.d && res.d.error) || '工程不存在或已被删除');
+        var p = res.d.project;
+        $('#pTitle').textContent = p.title + ' · 能源监测';
+        document.title = p.title + ' · 能源管理平台（嵌入示例）';
+        $('#cProject').textContent = p.title;
+        var pages = p.pages || [];
+        $('#cPages').textContent = pages.length + ' 个页面 · 可切换';
+        var chips = $('#pChips');
+        var wanted = new URLSearchParams(location.search).get('page') || (pages[0] && pages[0].id);
+        function activate(id) {
+          frame.src = '/embed/' + encodeURIComponent(pid) + '?page=' + encodeURIComponent(id) + '&theme=dark';
+          Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) {
+            b.classList.toggle('on', b.dataset.page === id);
+          });
+          try {
+            var u = new URL(location.href);
+            u.searchParams.set('page', id);
+            history.replaceState(null, '', u.toString());
+          } catch (e) { /* ignore */ }
+        }
+        if (!pages.length) { showErr('该工程没有可显示的页面。'); return; }
+        chips.innerHTML = '';
+        pages.forEach(function (pg) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.page = pg.id;
+          b.textContent = pg.name;
+          b.addEventListener('click', function () { activate(pg.id); });
+          chips.appendChild(b);
+        });
+        if (!pages.some(function (x) { return x.id === wanted; })) wanted = pages[0].id;
+        activate(wanted);
+      }).catch(function (e) { showErr(e.message || '示例加载失败'); });
+      function showErr(msg) {
+        var el = $('#pError');
+        el.style.display = 'block';
+        el.textContent = '演示页面无法加载：' + msg + '。请从组态智构工作台重新打开嵌入集成。';
+        var c = $('#cPages'); if (c) c.textContent = '无法加载';
+      }
+    })();
+  </script>
+</body>
+</html>

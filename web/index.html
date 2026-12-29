@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="组态智构 —— 从自然语言需求与设备点位表出发，自动生成可运行、可交互、可嵌入的工业监控组态工程。">
+  <title>组态智构 · 项目工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232ee6c5'/%3E%3Cpath d='M17.5 4 8 18h6l-1.5 10L23 14h-6z' fill='%23051d21'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/hmi.css">
+  <link rel="stylesheet" href="/assets/studio.css">
+  <link rel="stylesheet" href="/assets/workflow.css">
+  <link rel="stylesheet" href="/assets/simple.css">
+  <link rel="stylesheet" href="/assets/easy.css">
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <link rel="stylesheet" href="/assets/interface.css">
+  <link rel="stylesheet" href="/assets/practical.css">
+</head>
+<body class="studio-body">
+  <div class="app" id="app">
+    <!-- ======================= 侧栏 ======================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><span data-zi="bolt" data-size="21"></span></span>
+        <div>
+          <b>组态智构</b>
+          <span>工程工作台</span>
+        </div>
+      </div>
+      <button class="new-btn" id="btnNew" type="button"><span data-zi="plus" data-size="16"></span>新建项目</button>
+
+      <div class="nav-label">工作区</div>
+      <nav class="nav">
+        <button class="nav-item active" id="navStudio" type="button"><span data-zi="layout" data-size="16"></span>项目</button>
+        <button class="nav-item" id="navTemplates" type="button"><span data-zi="grid" data-size="16"></span>模板库</button>
+      </nav>
+
+      <div class="nav-label">项目列表 <span id="projCount">0</span></div>
+      <div class="project-list" id="projectList">
+        <div class="project-empty">暂无项目。点击“新建项目”开始。</div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="engine-card" id="engineCard">
+          <div class="engine-row"><span class="engine-dot" id="engineDot"></span><span id="engineLabel">离线知识引擎</span><span class="engine-ver" id="engineVer">LOCAL</span></div>
+          <p id="engineDesc">事件驱动仿真 · 内置规则与领域知识，未配置云端大模型时自动降级。</p>
+        </div>
+        <div class="side-links">赛道 G · 赛题 3① · 本地增强版 v1.0.0</div>
+        <button class="ghost-btn profile-settings" type="button" id="btnModels">模型接口设置</button>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" id="sidebarBackdrop" aria-label="关闭侧栏"></button>
+
+    <!-- ======================= 主区域 ======================= -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn ghost-btn mobile-menu" id="btnMenu" type="button" aria-label="打开菜单"><span data-zi="menu" data-size="17"></span></button>
+          <div class="crumbs">
+            <button type="button" class="crumb-home" id="goProjects">项目</button>
+            <span class="sep">/</span>
+            <span class="cur" id="crumbCur">工作台</span>
+          </div>
+        </div>
+        <div class="topbar-right" id="topActions">
+          <button class="ghost-btn hidden" type="button" id="easyHome">返回项目</button>
+          <div class="live-pill hidden" id="livePill"><span class="pulse"></span><span>模拟运行</span><button class="live-toggle" id="btnLiveToggle" type="button"><span data-zi="pause" data-size="10"></span><span id="liveToggleText">暂停</span></button></div>
+          <button class="ghost-btn hidden" id="btnReset" type="button"><span data-zi="refresh" data-size="13"></span>重置仿真</button>
+          <button class="primary-btn hidden" id="simpleEdit" type="button">编辑配置</button>
+          <details class="advanced-menu" id="advancedMenu">
+            <summary>更多 <span aria-hidden="true">⌄</span></summary>
+            <div class="advanced-actions">
+              <span class="advanced-label">高级功能</span>
+              <button class="ghost-btn" type="button" id="easyNewProject">创建新项目</button>
+              <button class="ghost-btn hidden" id="btnReview" type="button">复核与版本</button>
+              <button class="ghost-btn hidden" id="btnEvidence" type="button">下载证据包</button>
+              <button class="ghost-btn hidden" id="btnExport" type="button">导出项目文件</button>
+              <button class="ghost-btn hidden" id="btnEmbed" type="button">分享与网页嵌入</button>
+              <button class="ghost-btn" id="btnImport" type="button">导入自己的设备表</button>
+              <button class="ghost-btn" id="navSamples" type="button">示例输入 <span id="sampleCount">3</span></button>
+              <button class="ghost-btn" id="navEmbed" type="button">嵌入说明</button>
+              <button class="ghost-btn" id="btnHelp" type="button">使用说明</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <!-- ---------------- 欢迎页 ---------------- -->
+      <section class="welcome" id="welcome">
+        <div class="welcome-inner simple-home workspace-home">
+          <div class="workspace-heading"><div><h1 id="workspaceTitle">项目</h1><p id="workspaceDescription">打开已有项目，或从模板创建一个新项目。</p></div><button class="primary-btn" id="workspaceNew" type="button">新建项目</button></div>
+          <div class="workspace-tools"><input class="input" type="search" id="projectSearch" placeholder="搜索项目名称或行业" aria-label="搜索项目"><span id="workspaceCount"></span></div>
+          <div class="workspace-grid" id="simpleScenarios" aria-live="polite">正在加载项目…</div>
+          <div class="workspace-empty hidden" id="workspaceEmpty">没有找到匹配的项目。</div>
+          <p class="workspace-footnote">本地仿真工作区。配置修改需保存，设备参数需点击“应用”。</p>
+        </div>
+      </section>
+
+      <!-- ---------------- 工作台 ---------------- -->
+      <section class="studio hidden" id="studio">
+        <div class="workspace">
+          <aside class="pages-panel" id="pagesPanel">
+            <div class="pp-title">组态页面 <span id="pageCount">0 PAGES</span></div>
+            <div id="pageList"></div>
+            <div class="pp-divider"></div>
+            <div class="pp-section-label">工程信息</div>
+            <div class="info-block" id="infoBlock"></div>
+            <button class="health" id="btnHealth" type="button"></button>
+          </aside>
+          <div class="stage-col">
+            <div class="stage-scroll" id="stageScroll" tabindex="0" aria-label="项目画面">
+            <div id="reviewBanner" class="review-banner"></div>
+            <section id="easyControls" class="easy-controls" aria-label="直接操作"></section>
+            <div class="stage-bar">
+              <span class="stage-tag" id="stageTag"><span data-zi="page" data-size="13"></span><span>页面实时预览</span></span>
+              <span class="stage-bar-right"><span>采样 1 s</span><span id="stageClock">--:--:--</span></span>
+            </div>
+            <div class="stage-view">
+              <div class="view-root" id="viewRoot"></div>
+            </div>
+            </div>
+          </div>
+        </div>
+        <aside class="inspector" id="inspector" aria-label="设备点位与实时控制"></aside>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+  <script src="/assets/icons.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/runtime.js"></script>
+  <script src="/assets/rendering.js"></script>
+  <script src="/assets/studio.js"></script>
+  <script src="/assets/workflow.js"></script>
+  <script src="/assets/simple.js"></script>
+  <script src="/assets/easy.js"></script>
+  <script src="/assets/workspace.js"></script>
+  <script src="/assets/models.js"></script>
+</body>
+</html>

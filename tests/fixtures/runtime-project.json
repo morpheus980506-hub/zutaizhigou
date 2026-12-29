@@ -1,0 +1,10 @@
+{
+  "id": "pjt_0000000000",
+  "revision": 7,
+  "points": [
+    {"id":"P01.RUN","deviceId":"P01","tag":"RUN","kind":"status","writable":true,"min":0,"max":1,"init":0},
+    {"id":"VFD01.FREQ","deviceId":"VFD01","tag":"FREQ","kind":"setpoint","writable":true,"min":0,"max":50,"unit":"Hz","init":45},
+    {"id":"G01.P","deviceId":"G01","tag":"P","kind":"measure","writable":false,"min":0,"max":500,"unit":"kW","init":100}
+  ],
+  "runtime": {"drives":[{"runPointId":"P01.RUN","freqPointId":"VFD01.FREQ"}]}
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组态监控 · 组态智构</title>
+  <link rel="stylesheet" href="/assets/hmi.css">
+  <link rel="stylesheet" href="/assets/embed.css">
+  <link rel="stylesheet" href="/assets/interface.css">
+  <link rel="stylesheet" href="/assets/practical.css">
+</head>
+<body class="embed-body">
+  <div id="embedApp" class="embed-app">
+    <header class="embed-top">
+      <div class="embed-brand">
+        <img class="embed-mark" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d2635'/%3E%3Cpath d='M17.4 5 8.8 17.4h6l-1.1 9.4 9-13.4h-6.2z' fill='%232ee6c5'/%3E%3C/svg%3E">
+        <div class="embed-brand-txt"><b>组态智构</b><span>项目运行视图</span></div>
+      </div>
+      <div class="embed-divider"></div>
+      <div class="embed-title">
+        <h1 id="embedTitle">正在加载组态…</h1>
+        <span id="embedMeta">只读运行视图</span>
+      </div>
+      <div class="embed-spacer"></div>
+      <span class="embed-ro" title="嵌入模式为只读视图，不能在工作台之外修改工程">
+        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 3 4.5 6v5.4c0 4.4 3 7.9 7.5 9.6 4.5-1.7 7.5-5.2 7.5-9.6V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.5-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        只读嵌入
+      </span>
+      <span class="embed-live" id="embedLive"><i></i><b>实时数据</b><span id="embedClock">--:--:--</span></span>
+    </header>
+    <nav class="embed-tabs" id="embedTabs" aria-label="组态页面"></nav>
+    <main class="embed-main" id="embedMain">
+      <div id="embedStage" class="embed-stage">
+        <div class="embed-loading"><span class="embed-spinner"></span><p>正在加载生成的组态画面…</p></div>
+      </div>
+    </main>
+    <footer class="embed-foot">
+      <span>工程预览</span>
+      <span>仿真演示数据，不接入真实设备</span>
+    </footer>
+  </div>
+  <script src="/assets/icons.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/runtime.js"></script>
+  <script src="/assets/rendering.js"></script>
+  <script src="/assets/embed.js"></script>
+</body>
+</html>

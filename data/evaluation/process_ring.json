@@ -1,0 +1,139 @@
+{
+  "name": "带回路工艺连接（应提示人工核对）",
+  "industry": "合成结构测试",
+  "requirement": "监测设备测量值，生成运行总览、阈值告警和趋势；结构与点位绑定须可复核。",
+  "devices": [
+    {
+      "id": "D000",
+      "name": "tank-0",
+      "type": "tank"
+    },
+    {
+      "id": "D001",
+      "name": "pump-1",
+      "type": "pump"
+    },
+    {
+      "id": "D002",
+      "name": "valve-2",
+      "type": "valve"
+    },
+    {
+      "id": "D003",
+      "name": "manifold-3",
+      "type": "manifold"
+    }
+  ],
+  "points": [
+    {
+      "deviceId": "D000",
+      "tag": "P",
+      "name": "tank-0P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D000",
+      "tag": "TEMP",
+      "name": "tank-0TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "P",
+      "name": "pump-1P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "TEMP",
+      "name": "pump-1TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "P",
+      "name": "valve-2P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "TEMP",
+      "name": "valve-2TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "P",
+      "name": "manifold-3P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "TEMP",
+      "name": "manifold-3TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    }
+  ],
+  "connections": [
+    {
+      "from": "D000",
+      "to": "D001",
+      "kind": "process"
+    },
+    {
+      "from": "D001",
+      "to": "D002",
+      "kind": "process"
+    },
+    {
+      "from": "D002",
+      "to": "D003",
+      "kind": "process"
+    },
+    {
+      "from": "D003",
+      "to": "D000",
+      "kind": "process"
+    }
+  ]
+}

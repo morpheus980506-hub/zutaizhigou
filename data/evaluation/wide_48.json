@@ -1,0 +1,1542 @@
+{
+  "name": "48 台设备宽层布局",
+  "industry": "合成结构测试",
+  "requirement": "监测设备测量值，生成运行总览、阈值告警和趋势；结构与点位绑定须可复核。",
+  "devices": [
+    {
+      "id": "D000",
+      "name": "incoming-0",
+      "type": "incoming"
+    },
+    {
+      "id": "D001",
+      "name": "busbar-1",
+      "type": "busbar"
+    },
+    {
+      "id": "D002",
+      "name": "load-2",
+      "type": "load"
+    },
+    {
+      "id": "D003",
+      "name": "load-3",
+      "type": "load"
+    },
+    {
+      "id": "D004",
+      "name": "load-4",
+      "type": "load"
+    },
+    {
+      "id": "D005",
+      "name": "load-5",
+      "type": "load"
+    },
+    {
+      "id": "D006",
+      "name": "load-6",
+      "type": "load"
+    },
+    {
+      "id": "D007",
+      "name": "load-7",
+      "type": "load"
+    },
+    {
+      "id": "D008",
+      "name": "load-8",
+      "type": "load"
+    },
+    {
+      "id": "D009",
+      "name": "load-9",
+      "type": "load"
+    },
+    {
+      "id": "D010",
+      "name": "load-10",
+      "type": "load"
+    },
+    {
+      "id": "D011",
+      "name": "load-11",
+      "type": "load"
+    },
+    {
+      "id": "D012",
+      "name": "load-12",
+      "type": "load"
+    },
+    {
+      "id": "D013",
+      "name": "load-13",
+      "type": "load"
+    },
+    {
+      "id": "D014",
+      "name": "load-14",
+      "type": "load"
+    },
+    {
+      "id": "D015",
+      "name": "load-15",
+      "type": "load"
+    },
+    {
+      "id": "D016",
+      "name": "load-16",
+      "type": "load"
+    },
+    {
+      "id": "D017",
+      "name": "load-17",
+      "type": "load"
+    },
+    {
+      "id": "D018",
+      "name": "load-18",
+      "type": "load"
+    },
+    {
+      "id": "D019",
+      "name": "load-19",
+      "type": "load"
+    },
+    {
+      "id": "D020",
+      "name": "load-20",
+      "type": "load"
+    },
+    {
+      "id": "D021",
+      "name": "load-21",
+      "type": "load"
+    },
+    {
+      "id": "D022",
+      "name": "load-22",
+      "type": "load"
+    },
+    {
+      "id": "D023",
+      "name": "load-23",
+      "type": "load"
+    },
+    {
+      "id": "D024",
+      "name": "load-24",
+      "type": "load"
+    },
+    {
+      "id": "D025",
+      "name": "load-25",
+      "type": "load"
+    },
+    {
+      "id": "D026",
+      "name": "load-26",
+      "type": "load"
+    },
+    {
+      "id": "D027",
+      "name": "load-27",
+      "type": "load"
+    },
+    {
+      "id": "D028",
+      "name": "load-28",
+      "type": "load"
+    },
+    {
+      "id": "D029",
+      "name": "load-29",
+      "type": "load"
+    },
+    {
+      "id": "D030",
+      "name": "load-30",
+      "type": "load"
+    },
+    {
+      "id": "D031",
+      "name": "load-31",
+      "type": "load"
+    },
+    {
+      "id": "D032",
+      "name": "load-32",
+      "type": "load"
+    },
+    {
+      "id": "D033",
+      "name": "load-33",
+      "type": "load"
+    },
+    {
+      "id": "D034",
+      "name": "load-34",
+      "type": "load"
+    },
+    {
+      "id": "D035",
+      "name": "load-35",
+      "type": "load"
+    },
+    {
+      "id": "D036",
+      "name": "load-36",
+      "type": "load"
+    },
+    {
+      "id": "D037",
+      "name": "load-37",
+      "type": "load"
+    },
+    {
+      "id": "D038",
+      "name": "load-38",
+      "type": "load"
+    },
+    {
+      "id": "D039",
+      "name": "load-39",
+      "type": "load"
+    },
+    {
+      "id": "D040",
+      "name": "load-40",
+      "type": "load"
+    },
+    {
+      "id": "D041",
+      "name": "load-41",
+      "type": "load"
+    },
+    {
+      "id": "D042",
+      "name": "load-42",
+      "type": "load"
+    },
+    {
+      "id": "D043",
+      "name": "load-43",
+      "type": "load"
+    },
+    {
+      "id": "D044",
+      "name": "load-44",
+      "type": "load"
+    },
+    {
+      "id": "D045",
+      "name": "load-45",
+      "type": "load"
+    },
+    {
+      "id": "D046",
+      "name": "load-46",
+      "type": "load"
+    },
+    {
+      "id": "D047",
+      "name": "load-47",
+      "type": "load"
+    }
+  ],
+  "points": [
+    {
+      "deviceId": "D000",
+      "tag": "P",
+      "name": "incoming-0P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D000",
+      "tag": "TEMP",
+      "name": "incoming-0TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "P",
+      "name": "busbar-1P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D001",
+      "tag": "TEMP",
+      "name": "busbar-1TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "P",
+      "name": "load-2P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D002",
+      "tag": "TEMP",
+      "name": "load-2TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "P",
+      "name": "load-3P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D003",
+      "tag": "TEMP",
+      "name": "load-3TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D004",
+      "tag": "P",
+      "name": "load-4P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D004",
+      "tag": "TEMP",
+      "name": "load-4TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D005",
+      "tag": "P",
+      "name": "load-5P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D005",
+      "tag": "TEMP",
+      "name": "load-5TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D006",
+      "tag": "P",
+      "name": "load-6P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D006",
+      "tag": "TEMP",
+      "name": "load-6TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D007",
+      "tag": "P",
+      "name": "load-7P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D007",
+      "tag": "TEMP",
+      "name": "load-7TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D008",
+      "tag": "P",
+      "name": "load-8P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D008",
+      "tag": "TEMP",
+      "name": "load-8TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D009",
+      "tag": "P",
+      "name": "load-9P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D009",
+      "tag": "TEMP",
+      "name": "load-9TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D010",
+      "tag": "P",
+      "name": "load-10P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D010",
+      "tag": "TEMP",
+      "name": "load-10TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D011",
+      "tag": "P",
+      "name": "load-11P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D011",
+      "tag": "TEMP",
+      "name": "load-11TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D012",
+      "tag": "P",
+      "name": "load-12P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D012",
+      "tag": "TEMP",
+      "name": "load-12TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D013",
+      "tag": "P",
+      "name": "load-13P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D013",
+      "tag": "TEMP",
+      "name": "load-13TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D014",
+      "tag": "P",
+      "name": "load-14P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D014",
+      "tag": "TEMP",
+      "name": "load-14TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D015",
+      "tag": "P",
+      "name": "load-15P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D015",
+      "tag": "TEMP",
+      "name": "load-15TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D016",
+      "tag": "P",
+      "name": "load-16P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D016",
+      "tag": "TEMP",
+      "name": "load-16TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D017",
+      "tag": "P",
+      "name": "load-17P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D017",
+      "tag": "TEMP",
+      "name": "load-17TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D018",
+      "tag": "P",
+      "name": "load-18P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D018",
+      "tag": "TEMP",
+      "name": "load-18TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D019",
+      "tag": "P",
+      "name": "load-19P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D019",
+      "tag": "TEMP",
+      "name": "load-19TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D020",
+      "tag": "P",
+      "name": "load-20P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D020",
+      "tag": "TEMP",
+      "name": "load-20TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D021",
+      "tag": "P",
+      "name": "load-21P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D021",
+      "tag": "TEMP",
+      "name": "load-21TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D022",
+      "tag": "P",
+      "name": "load-22P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D022",
+      "tag": "TEMP",
+      "name": "load-22TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D023",
+      "tag": "P",
+      "name": "load-23P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D023",
+      "tag": "TEMP",
+      "name": "load-23TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D024",
+      "tag": "P",
+      "name": "load-24P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D024",
+      "tag": "TEMP",
+      "name": "load-24TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D025",
+      "tag": "P",
+      "name": "load-25P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D025",
+      "tag": "TEMP",
+      "name": "load-25TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D026",
+      "tag": "P",
+      "name": "load-26P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D026",
+      "tag": "TEMP",
+      "name": "load-26TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D027",
+      "tag": "P",
+      "name": "load-27P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D027",
+      "tag": "TEMP",
+      "name": "load-27TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D028",
+      "tag": "P",
+      "name": "load-28P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D028",
+      "tag": "TEMP",
+      "name": "load-28TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D029",
+      "tag": "P",
+      "name": "load-29P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D029",
+      "tag": "TEMP",
+      "name": "load-29TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D030",
+      "tag": "P",
+      "name": "load-30P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D030",
+      "tag": "TEMP",
+      "name": "load-30TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D031",
+      "tag": "P",
+      "name": "load-31P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D031",
+      "tag": "TEMP",
+      "name": "load-31TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D032",
+      "tag": "P",
+      "name": "load-32P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D032",
+      "tag": "TEMP",
+      "name": "load-32TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D033",
+      "tag": "P",
+      "name": "load-33P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D033",
+      "tag": "TEMP",
+      "name": "load-33TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D034",
+      "tag": "P",
+      "name": "load-34P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D034",
+      "tag": "TEMP",
+      "name": "load-34TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D035",
+      "tag": "P",
+      "name": "load-35P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D035",
+      "tag": "TEMP",
+      "name": "load-35TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D036",
+      "tag": "P",
+      "name": "load-36P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D036",
+      "tag": "TEMP",
+      "name": "load-36TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D037",
+      "tag": "P",
+      "name": "load-37P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D037",
+      "tag": "TEMP",
+      "name": "load-37TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D038",
+      "tag": "P",
+      "name": "load-38P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D038",
+      "tag": "TEMP",
+      "name": "load-38TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D039",
+      "tag": "P",
+      "name": "load-39P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D039",
+      "tag": "TEMP",
+      "name": "load-39TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D040",
+      "tag": "P",
+      "name": "load-40P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D040",
+      "tag": "TEMP",
+      "name": "load-40TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D041",
+      "tag": "P",
+      "name": "load-41P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D041",
+      "tag": "TEMP",
+      "name": "load-41TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D042",
+      "tag": "P",
+      "name": "load-42P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D042",
+      "tag": "TEMP",
+      "name": "load-42TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D043",
+      "tag": "P",
+      "name": "load-43P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D043",
+      "tag": "TEMP",
+      "name": "load-43TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D044",
+      "tag": "P",
+      "name": "load-44P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D044",
+      "tag": "TEMP",
+      "name": "load-44TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D045",
+      "tag": "P",
+      "name": "load-45P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D045",
+      "tag": "TEMP",
+      "name": "load-45TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D046",
+      "tag": "P",
+      "name": "load-46P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D046",
+      "tag": "TEMP",
+      "name": "load-46TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    },
+    {
+      "deviceId": "D047",
+      "tag": "P",
+      "name": "load-47P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D047",
+      "tag": "TEMP",
+      "name": "load-47TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    }
+  ],
+  "connections": [
+    {
+      "from": "D000",
+      "to": "D001",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D002",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D003",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D004",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D005",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D006",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D007",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D008",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D009",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D010",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D011",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D012",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D013",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D014",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D015",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D016",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D017",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D018",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D019",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D020",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D021",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D022",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D023",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D024",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D025",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D026",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D027",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D028",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D029",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D030",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D031",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D032",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D033",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D034",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D035",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D036",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D037",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D038",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D039",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D040",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D041",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D042",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D043",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D044",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D045",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D046",
+      "kind": "electrical"
+    },
+    {
+      "from": "D001",
+      "to": "D047",
+      "kind": "electrical"
+    }
+  ]
+}

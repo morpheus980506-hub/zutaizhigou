@@ -1,0 +1,37 @@
+{
+  "name": "单设备最小场景",
+  "industry": "合成结构测试",
+  "requirement": "监测设备测量值，生成运行总览、阈值告警和趋势；结构与点位绑定须可复核。",
+  "devices": [
+    {
+      "id": "D000",
+      "name": "meter-0",
+      "type": "meter"
+    }
+  ],
+  "points": [
+    {
+      "deviceId": "D000",
+      "tag": "P",
+      "name": "meter-0P",
+      "kind": "measure",
+      "unit": "kW",
+      "min": 0,
+      "max": 200,
+      "init": 60,
+      "alarmHigh": 180.0
+    },
+    {
+      "deviceId": "D000",
+      "tag": "TEMP",
+      "name": "meter-0TEMP",
+      "kind": "measure",
+      "unit": "°C",
+      "min": 0,
+      "max": 120,
+      "init": 30,
+      "alarmHigh": 108.0
+    }
+  ],
+  "connections": []
+}

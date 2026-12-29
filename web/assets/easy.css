@@ -1,0 +1,47 @@
+.easy-launch { width:100%; justify-content:center; font-size:14px!important; min-height:44px; }
+.simple-card { min-height:250px; }
+.simple-card-actions { width:100%; }
+.sidebar .nav { display:none; }
+.sidebar > .nav-label:has(+ .nav) { display:none; }
+.pi-meta { display:none; }
+.proj-item { padding-top:13px; padding-bottom:13px; }
+.easy-controls { padding:17px 24px 14px; background:#0a1d29; border-bottom:1px solid #294150; flex:none; max-height:45vh; overflow:auto; }
+.easy-controls:empty { display:none; }
+.easy-guide { display:flex; align-items:baseline; gap:14px; margin:0 0 13px; color:#91adbd; font-size:12px; line-height:1.8; }
+.easy-guide b { color:#a3ecdb; font-size:14px; font-weight:600; flex:none; }
+.easy-control-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.easy-control { background:#102c38; border:1px solid #315360; border-radius:13px; padding:15px 17px 12px; }
+.easy-control-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.easy-control-head b { font-size:14px; color:#d7edf1; font-weight:500; }
+.easy-switch { display:flex; align-items:center; justify-content:center; border:1px solid #627483; background:#203544; color:#c0ccd5; border-radius:20px; padding:8px 14px; font-size:12px; min-height:37px; min-width:140px; cursor:pointer; }
+.easy-switch:before { content:''; flex:none; width:8px; height:8px; margin-right:9px; border-radius:50%; background:#8399a9; }
+.easy-switch.on { border-color:#398e7c; background:#15473f; color:#9af2cc; }
+.easy-switch.on:before { background:#65dfae; }
+.easy-switch:hover { filter:brightness(1.15); }
+.easy-switch:disabled { opacity:.65; cursor:wait; }
+.easy-speed-label { display:block; font-size:12px; line-height:1.8; color:#accad5; }
+.easy-speed-label output { float:right; color:#a4e8db; font-size:14px; font-variant-numeric:tabular-nums; }
+.easy-speed-label input { display:block; width:100%; height:28px; margin:5px 0 0; cursor:pointer; accent-color:#4acfb5; }
+.easy-speed-scale { display:flex; justify-content:space-between; font-size:10px; color:#7294a5; margin-top:-1px; }
+.easy-inspect { display:block; border:0; background:none; color:#70b7b3; padding:9px 0 0; font-size:11px; cursor:pointer; }
+.easy-inspect:hover { color:#b4f4e3; }
+.easy-more-devices { margin-top:12px; color:#92b4c5; font-size:12px; }
+.easy-more-devices summary { cursor:pointer; padding:6px 0; }
+.easy-more-devices .easy-control-grid { margin-top:9px; }
+.easy-readonly { justify-content:space-between; align-items:center; margin:0; }
+.easy-readonly b,.easy-readonly span { display:block; }
+.easy-readonly .primary-btn { flex:none; font-size:12px; padding:10px 15px; }
+.kind-overview .kpi-foot,.kind-overview .view-eyebrow { display:none; }
+.kind-overview .dev-chip { cursor:pointer; font-family:inherit; text-align:left; }
+.kind-overview button.dev-chip:hover { background:#1b4a4e; border-color:#499d91; }
+.kind-overview .panel-title p { display:none; }
+.simple-wizard .simple-source { margin:0 0 12px; }
+@media(max-width:900px){.easy-control-head { align-items:flex-start; flex-direction:column; }.easy-switch { width:100%; }.easy-guide { align-items:flex-start; gap:6px; flex-direction:column; }}
+@media(max-width:600px){.easy-controls { padding:12px; max-height:48vh; }.easy-control-grid { gap:8px; }.easy-control { padding:12px 10px 9px; }.easy-control-head b { font-size:12px; }.easy-switch { min-width:0; padding:7px 8px; font-size:11px; }.easy-switch:before { margin-right:6px; }.easy-guide b { font-size:13px; }.easy-guide span { font-size:11px; }.easy-readonly { align-items:flex-start; }.simple-card { min-height:0; }.topbar-right #btnReset { display:flex; font-size:11px; padding:8px; }.topbar-right #livePill,.topbar-right #simpleEdit { display:none!important; }.advanced-actions #simpleEdit:not(.hidden) { display:flex!important; }}
+
+.topbar-right #btnReset:not(.hidden) { display:flex; }
+
+.studio .view-head .eyebrow,.studio .view-head-main > p,.studio .view-meta .meta-chip:not(.meta-open),.stage-bar { display:none; }
+.studio .view-head h1 { font-size:23px; }
+.topbar-right #easyHome { display:none; }
+@media(max-width:760px){.topbar-right #easyHome:not(.hidden){display:flex}.topbar-left .crumbs{display:none}.topbar-right{gap:6px}.topbar{justify-content:space-between}.topbar-right #easyHome,.topbar-right #btnReset{padding:8px 10px;font-size:11px}}

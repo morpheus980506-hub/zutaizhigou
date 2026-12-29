@@ -1,0 +1,45 @@
+{
+  "id": "building_distribution",
+  "name": "海创大厦 · 低压配电监测",
+  "shortName": "楼宇智能配电",
+  "industry": "商业建筑 · 智能配电",
+  "tagline": "楼宇分项配电监测",
+  "summary": "纯配电场景：10kV 进线经 1250kVA 干变至 0.4kV 母线，分三路馈线供照明、空调与充电桩负载。用于验证引擎在无工艺流程时自动收敛页面集合。",
+  "requirement": "面向海创大厦低压配电系统，构建分项配电监测组态。实时监测10kV进线电压、有功功率与功率因数，监测干式变压器绕组温度、负载率以及0.4kV母线电压、频率。分别计量照明、空调与充电桩三类负载的有功功率，当变压器负载率超过85%或照明馈线电流超过140A时告警。生成页面需可嵌入大厦能源管理平台，并能在不同馈线数量与负载类型的楼宇配电场景中复用。",
+  "devices": [
+    {"id": "G01", "name": "10kV进线柜", "type": "10kV进线柜"},
+    {"id": "T01", "name": "1#干式变压器 1250kVA", "type": "干式变压器"},
+    {"id": "B01", "name": "0.4kV母线", "type": "低压母线"},
+    {"id": "F01", "name": "照明馈线柜", "type": "低压馈线柜"},
+    {"id": "F02", "name": "空调馈线柜", "type": "低压馈线柜"},
+    {"id": "F03", "name": "充电桩馈线柜", "type": "低压馈线柜"},
+    {"id": "L01", "name": "公共照明负载箱", "type": "照明负载"},
+    {"id": "L02", "name": "空调机组负载", "type": "组合式空调机组"},
+    {"id": "L03", "name": "充电桩群", "type": "充电桩群"}
+  ],
+  "connections": [
+    {"from": "G01", "to": "T01", "kind": "电气", "label": "10kV进线电缆"},
+    {"from": "T01", "to": "B01", "kind": "电气", "label": "0.4kV母线桥"},
+    {"from": "B01", "to": "F01", "kind": "电气", "label": "低压馈线"},
+    {"from": "B01", "to": "F02", "kind": "电气", "label": "低压馈线"},
+    {"from": "B01", "to": "F03", "kind": "电气", "label": "低压馈线"},
+    {"from": "F01", "to": "L01", "kind": "电气", "label": "照明回路"},
+    {"from": "F02", "to": "L02", "kind": "电气", "label": "空调回路"},
+    {"from": "F03", "to": "L03", "kind": "电气", "label": "充电回路"}
+  ],
+  "points": [
+    {"deviceId": "G01", "tag": "UA", "name": "进线电压", "kind": "测量", "unit": "kV", "min": 9.0, "max": 11.0, "alarmLow": 9.3, "alarmHigh": 10.7, "init": 10.12},
+    {"deviceId": "G01", "tag": "P", "name": "总有功功率", "kind": "测量", "unit": "kW", "min": 0, "max": 650, "alarmHigh": 560, "init": 246},
+    {"deviceId": "G01", "tag": "PF", "name": "功率因数", "kind": "测量", "unit": "", "min": 0, "max": 1, "alarmLow": 0.9, "init": 0.95},
+    {"deviceId": "T01", "tag": "TEMP", "name": "绕组温度", "kind": "测量", "unit": "°C", "min": 0, "max": 160, "alarmHigh": 115, "init": 64},
+    {"deviceId": "T01", "tag": "LOAD", "name": "变压器负载率", "kind": "测量", "unit": "%", "min": 0, "max": 120, "alarmHigh": 85, "init": 51},
+    {"deviceId": "B01", "tag": "UB", "name": "母线电压", "kind": "测量", "unit": "V", "min": 370, "max": 430, "alarmLow": 380, "alarmHigh": 420, "init": 396.5},
+    {"deviceId": "B01", "tag": "FREQ", "name": "母线频率", "kind": "测量", "unit": "Hz", "min": 45, "max": 55, "alarmLow": 49.5, "alarmHigh": 50.5, "init": 50.02},
+    {"deviceId": "F01", "tag": "IA", "name": "照明馈线电流", "kind": "测量", "unit": "A", "min": 0, "max": 160, "alarmHigh": 140, "init": 58},
+    {"deviceId": "F02", "tag": "IA", "name": "空调馈线电流", "kind": "测量", "unit": "A", "min": 0, "max": 260, "alarmHigh": 220, "init": 104},
+    {"deviceId": "F03", "tag": "IA", "name": "充电桩馈线电流", "kind": "测量", "unit": "A", "min": 0, "max": 200, "alarmHigh": 160, "init": 72},
+    {"deviceId": "L01", "tag": "P", "name": "照明功率", "kind": "测量", "unit": "kW", "min": 0, "max": 80, "alarmHigh": 70, "init": 32},
+    {"deviceId": "L02", "tag": "P", "name": "空调功率", "kind": "测量", "unit": "kW", "min": 0, "max": 320, "alarmHigh": 280, "init": 118},
+    {"deviceId": "L03", "tag": "P", "name": "充电功率", "kind": "测量", "unit": "kW", "min": 0, "max": 240, "alarmHigh": 200, "init": 88}
+  ]
+}
