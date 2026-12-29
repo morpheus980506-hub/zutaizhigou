@@ -11,6 +11,7 @@ import zipfile
 from datetime import datetime
 
 from . import assurance, engine
+from .version import VERSION as APP_VERSION
 
 
 class Conflict(ValueError):
@@ -158,8 +159,8 @@ class Workflow:
                 # Formula-like strings remain data when opened in spreadsheet software.
                 writer.writerow({k: ("'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@", "\t", "\r")) else str(v).lower() if isinstance(v, bool) else v) for k, v in row.items()})
             raw[table + ".csv"] = stream.getvalue().encode("utf-8-sig")
-        raw["README.txt"] = (f"组态智构 v1.0.0 工程证据包\n工程：{p['title']}\n版本：r{p.get('revision', 1)}\n导出时间：{now()}\n复核状态：{p.get('review', {}).get('status', 'pending')}\n数据源：内置仿真，非现场实测。\n独立检查只覆盖结构规则，不代表官方评分或语义需求全部满足。\n输入 JSON 可导入再生成；自定义页名和绑定保存在 project.json 的 overrides 中。\n复核记录为本地填写，未认证身份。SHA-256 清单用于内容一致性核对，不提供签名或防篡改证明。\nCSV 为便于表格查看而转义公式前缀，精确复现以 input.json 为准。\n").encode("utf-8")
-        manifest = {"version": assurance.VERSION, "projectId": pid, "revision": p.get("revision", 1), "configurationFingerprint": assurance.fingerprint(assurance.configuration(p)), "files": {k: __import__("hashlib").sha256(v).hexdigest() for k, v in raw.items()}}
+        raw["README.txt"] = (f"组态智构 工程证据包\n应用版本：{APP_VERSION}\n工程：{p['title']}\n版本：r{p.get('revision', 1)}\n导出时间：{now()}\n复核状态：{p.get('review', {}).get('status', 'pending')}\n数据源：内置仿真，非现场实测。\n独立检查只覆盖结构规则，不代表官方评分或语义需求全部满足。\n输入 JSON 可导入再生成；自定义页名和绑定保存在 project.json 的 overrides 中。\n复核记录为本地填写，未认证身份。SHA-256 清单用于内容一致性核对，不提供签名或防篡改证明。\nCSV 为便于表格查看而转义公式前缀，精确复现以 input.json 为准。\n").encode("utf-8")
+        manifest = {"version": assurance.VERSION, "appVersion": APP_VERSION, "projectId": pid, "revision": p.get("revision", 1), "configurationFingerprint": assurance.fingerprint(assurance.configuration(p)), "files": {k: __import__("hashlib").sha256(v).hexdigest() for k, v in raw.items()}}
         raw["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:

@@ -245,6 +245,8 @@ class WorkflowHTTPTests(unittest.TestCase):
         raw = self.request("GET", "/api/projects/" + p["id"] + "/evidence", raw=True)
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             manifest = json.loads(z.read("manifest.json"))
+            self.assertEqual(manifest["appVersion"], server.VERSION)
+            self.assertIn(server.VERSION, z.read("README.txt").decode("utf-8"))
             import hashlib
             for name, expected in manifest["files"].items():
                 self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(), expected)
