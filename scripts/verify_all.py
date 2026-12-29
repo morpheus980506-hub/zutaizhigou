@@ -36,6 +36,7 @@ def main():
             ("ai_mock", ["tests/ai_mock_test.py"]),
             ("engineering", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_engineering.py", "-v"]),
             ("model_profiles", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_model_profiles.py", "-v"]),
+            ("maintenance", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_maintenance.py", "-v"]),
             ("benchmark", ["scripts/evaluate.py"]),
         ]
         if sys.platform == "win32" and (ROOT/'runtime/python/python.exe').exists():

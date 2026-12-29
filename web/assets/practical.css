@@ -224,3 +224,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @container(max-width:520px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{padding:12px!important;border-top:1px solid #e3e7eb}.kpi-card:nth-child(-n+2){border-top:0}.kpi-card:nth-child(odd){border-right:1px solid #e3e7eb}.kpi-card:nth-child(even){border-right:0}}
 .stage-col { container-type:inline-size; }
 .applied-value,.resource-updated,.hmi-unit,.hmi-primary-label,.hmi-chip .chip-label,.hmi-chip i,.kpi-unit,.alarm-foot,.alarm-empty span,.trend-id .mono,.trend-unit,.trend-stats,.trend-note b,.trend-note div span,.mode-note,.profile-status,.simple-source { color:#6b7580; }
+.maintenance-body section + section { border-top:1px solid #e0e4e8;margin-top:20px;padding-top:16px; }
+.maintenance-body h3 { font-size:14px;margin:0 0 8px;color:#34414d; }
+.maintenance-body p { font-size:12px;line-height:1.7;color:#65717d;overflow-wrap:anywhere; }
+.maintenance-body select { width:auto;max-width:100%;margin:8px 0; }
+.maintenance-checks { list-style:none;padding:0;margin:12px 0; }
+.maintenance-checks li { display:flex;gap:10px;border-bottom:1px solid #edf0f2;padding:10px 0;font-size:12px;line-height:1.7; }
+.maintenance-checks li > span:last-child { min-width:0;overflow-wrap:anywhere; }
+.maintenance-result { flex:0 0 72px;color:#626f7b; }
+.maintenance-result.pass { color:#26724b; }.maintenance-result.blocked,.maintenance-result.fail { color:#a63f38; }
+.maintenance-result.warning { color:#8c6327; }

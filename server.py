@@ -35,7 +35,7 @@ if str(ROOT) not in sys.path:
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
-from app import ai, engine, assurance, workflow  # noqa: E402
+from app import ai, engine, assurance, workflow, maintenance  # noqa: E402
 
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "data" / "samples"
@@ -334,6 +334,24 @@ class Handler(BaseHTTPRequestHandler):
                 from app import model_profiles
                 self.json(dict(ok=True, **model_profiles.public()))
                 return
+            if path == "/api/maintenance":
+                profile = urllib.parse.parse_qs(parsed.query).get("profile", ["local"])[0]
+                try:
+                    report = maintenance.diagnose(PROJECTS_DIR, FLOW.root / "data/history", _PROJECT_LOCK, VERSION, profile)
+                    self.json({"ok": True, "report": report}, headers={"Cache-Control": "no-store"})
+                except ValueError as exc:
+                    self.fail(400, str(exc))
+                return
+            if path == "/api/maintenance/backup":
+                try:
+                    raw, _ = maintenance.create(PROJECTS_DIR, FLOW.root / "data/history", _PROJECT_LOCK, VERSION)
+                    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+                    self._send(200, raw, "application/zip", {"Content-Disposition": f'attachment; filename="zutaizhigou-backup-{stamp}.zip"', "Cache-Control": "no-store"})
+                except maintenance.BackupError as exc:
+                    self.fail(422, str(exc))
+                except OSError:
+                    self.fail(503, "数据文件读取失败，备份未生成；请检查文件权限和磁盘")
+                return
             if path == "/api/samples":
                 self.json({"ok": True, "samples": list_samples()})
                 return
@@ -397,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
                            "portalDemo": f"{base}/portal-demo/{p['id']}",
                            "notes": ["嵌入页面为只读运行态视图，支持实时模拟数据与设备状态动画。",
                                      "服务端已设置 Content-Security-Policy: frame-ancestors *，允许第三方门户通过 iframe 嵌入。",
-                                     "第三方页面只需复制 iframe 片段；若由其他主机访问，请把 127.0.0.1 替换为部署主机地址。"]})
+                                     "当前仅支持本机页面嵌入；远程分享须在账号权限与网络部署验收后开放。"]})
                 return
 
             if path in ("/", "/index.html"):
@@ -611,9 +629,13 @@ class Server(ThreadingHTTPServer):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="组态智构 · 本地 B/S 服务")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"), help="监听地址，默认本机 127.0.0.1")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8770")), help="监听端口，默认 8770")
+    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8770"), help="监听端口，默认 8770")
     parser.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
     args = parser.parse_args(argv)
+    if args.host not in ("127.0.0.1", "localhost"):
+        parser.error("当前版本尚无账号与权限，仅允许本机监听。局域网和现场部署须先完成对应验收项。")
+    if not 1 <= args.port <= 65535:
+        parser.error("端口必须在 1—65535 之间")
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}"
     try:
         httpd = Server((args.host, args.port), Handler)
