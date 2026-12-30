@@ -59,7 +59,7 @@
     if(typeof AbortSignal!=='undefined' && AbortSignal.timeout)init.signal=AbortSignal.timeout(45000);
     let res;
     try { res = await fetch(path, init); }
-    catch (e) { window.ZConnection?.setOnline(false);throw new Error(e.name==='TimeoutError'?'请求超时，结果尚未确认。请恢复连接后核对项目，勿重复提交。':'无法连接本地服务，当前输入已保留。请确认启动窗口仍在运行'); }
+    catch (e) { window.ZConnection?.setOnline(false);throw new Error(e.name==='TimeoutError'?'请求超时，结果尚未确认。请恢复连接后核对项目，勿重复提交。':'本次请求因连接中断未完成，输入已保留。恢复连接后请核对状态再重试。'); }
     let data = null;
     try { data = await res.json(); } catch (e) { /* ignore */ }
     if (!res.ok || !data || data.ok === false) {
