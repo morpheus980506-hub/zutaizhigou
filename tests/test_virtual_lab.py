@@ -88,6 +88,12 @@ class OutboxTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):self.out.append(self.p)
         self.assertEqual(len(list(Path(self.tmp.name).glob('*.json'))),2)
 
+    def test_same_event_is_idempotent_even_at_capacity(self):
+        self.out.limit=1
+        self.out.append(self.p)
+        self.out.append(self.p)
+        self.assertEqual(len(list(Path(self.tmp.name).glob('*.json'))),1)
+
     def test_reused_id_and_failed_replace_keep_original(self):
         self.out.append(self.p)
         p=copy.deepcopy(self.p);p['points'][0]['value']=44
@@ -97,6 +103,7 @@ class OutboxTests(unittest.TestCase):
         with patch('lab.gateway.os.replace',side_effect=OSError('disk error')):
             with self.assertRaises(OSError):self.out.append(p)
         self.assertEqual(len(list(Path(self.tmp.name).glob('*.json'))),1)
+        self.assertEqual(list(Path(self.tmp.name).glob('*.tmp')),[])
 
 
 if __name__=='__main__':unittest.main()

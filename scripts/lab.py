@@ -7,6 +7,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 import webbrowser
 
@@ -78,6 +79,22 @@ def main(argv=None):
             print('虚拟联调未就绪。保留了原有数据；检查 Docker 输出、镜像下载和8870端口。')
             return code
         if args.action == 'start':
+            opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            deadline=time.monotonic()+20
+            accessible=False
+            while time.monotonic()<deadline:
+                try:
+                    with opener.open('http://127.0.0.1:8870/api/health',timeout=2) as response:
+                        import json
+                        status=json.load(response)
+                    accessible=status.get('ok') is True and status.get('lab') is True
+                    if accessible:break
+                except (OSError,ValueError,AttributeError):
+                    pass
+                time.sleep(.5)
+            if not accessible:
+                print('容器已启动，但本机8870端口访问未通过。请检查端口映射和本机网络设置；数据已保留。')
+                return 2
             print('虚拟联调台：http://127.0.0.1:8870/\n只使用虚拟设备数据；工作台原项目未迁移。')
             if not args.no_open and os.environ.get('ZC_NO_OPEN') != '1':
                 webbrowser.open('http://127.0.0.1:8870/')

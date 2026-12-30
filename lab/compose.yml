@@ -6,6 +6,7 @@ x-lab: &lab
   image: zutaizhigou-virtual-lab:dev
   init: true
   restart: unless-stopped
+  networks: [backend]
   environment: &labenv
     ZC_LAB_DSN: "postgresql://zc_lab:${ZC_LAB_DB_PASSWORD:?Run scripts/lab.py init first}@db:5432/zc_lab"
     ZC_LAB_MQTT_HOST: broker
@@ -17,6 +18,7 @@ x-lab: &lab
 services:
   db:
     image: postgres:17-bookworm
+    networks: [backend]
     environment:
       POSTGRES_USER: zc_lab
       POSTGRES_DB: zc_lab
@@ -31,6 +33,7 @@ services:
     restart: unless-stopped
   broker:
     image: eclipse-mosquitto:2.0.23
+    networks: [backend]
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mqttdata:/mosquitto/data
@@ -58,6 +61,7 @@ services:
         condition: service_healthy
   dashboard:
     <<: *lab
+    networks: [backend, frontend]
     ports:
       - "127.0.0.1:8870:8870"
     healthcheck:
@@ -84,5 +88,6 @@ volumes:
   mqttdata:
   outbox:
 networks:
-  default:
+  backend:
     internal: true
+  frontend: {}

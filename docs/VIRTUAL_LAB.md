@@ -75,6 +75,6 @@ python scripts/lab.py backup --out lab-backup.dump
 
 ## 隔离范围
 
-容器使用独立内部网络；数据库和 MQTT 端口不映射到宿主机，只有只读面板映射到 `127.0.0.1:8870`。实验代理允许容器网络内匿名访问，没有生产TLS、主题授权、工业DMZ或外部业务对接。参考 [Mosquitto文档](https://mosquitto.org/documentation/)、[官方镜像](https://hub.docker.com/_/eclipse-mosquitto)。
+数据库、代理、网关与订阅服务使用独立内部网络；面板另接本机访问网络，仅映射 `127.0.0.1:8870`，启动器同时检查容器内部和宿主机可达性。数据库及MQTT端口不映射到宿主机。实验代理允许容器网络内匿名访问，没有生产TLS、主题授权、工业DMZ或外部业务对接。参考 [Mosquitto文档](https://mosquitto.org/documentation/)、[官方镜像](https://hub.docker.com/_/eclipse-mosquitto)。
 
 本实验的验证范围不能代替真实设备、保护联锁、多人权限、现场FAT/SAT、生产报警处置及容量验收。

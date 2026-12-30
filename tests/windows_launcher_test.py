@@ -39,7 +39,7 @@ def main():
     if sys.platform!='win32':
         print('SKIP: Windows cmd.exe launchers')
         return 0
-    for name in ('start.bat','启动增强版.bat','验证增强版.bat'):
+    for name in ('start.bat','启动增强版.bat','验证增强版.bat','启动虚拟联调.bat'):
         raw=(ROOT/name).read_bytes()
         raw.decode('ascii')
         assert b'\n' not in raw.replace(b'\r\n',b''),name+' must use CRLF'
@@ -51,7 +51,8 @@ def main():
         spaced=base/'中文 空格 路径'
         spaced.mkdir()
         for name in ('runtime','app','web'):
-            shutil.copytree(ROOT/name,spaced/name,ignore=shutil.ignore_patterns('__pycache__'))
+            if (ROOT/name).exists():
+                shutil.copytree(ROOT/name,spaced/name,ignore=shutil.ignore_patterns('__pycache__'))
         for name in ('server.py','start.bat','启动增强版.bat'):
             shutil.copy2(ROOT/name,spaced/name)
         records.append(run_launcher(spaced/'启动增强版.bat',base))

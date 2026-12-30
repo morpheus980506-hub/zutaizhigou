@@ -40,7 +40,7 @@ def main():
             ("virtual_lab_contract", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_virtual_lab.py", "-v"]),
             ("benchmark", ["scripts/evaluate.py"]),
         ]
-        if sys.platform == "win32" and (ROOT/'runtime/python/python.exe').exists():
+        if sys.platform == "win32":
             tasks.append(("windows_launchers", ["tests/windows_launcher_test.py"]))
         try:
             for name, args in tasks:
