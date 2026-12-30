@@ -14,6 +14,12 @@
 
 从 [Releases](https://github.com/morpheus980506-hub/zutaizhigou/releases) 下载 Windows 便携 ZIP，完整解压，双击 `启动增强版.bat`。便携包包含 Python 运行时，使用期间保留启动窗口。
 
+## 许可证
+
+本项目采用 **MIT + NO CLAUDE License (MITNC-1.0)**，标识为 `LicenseRef-MITNC-1.0`，完整条款见 [LICENSE](LICENSE)。除原文定义的排除方外，允许使用、修改、分发与商用；不额外禁止其他人商用。Anthropic、关联方及原文定义的相关人员、系统不获得许可。
+
+这是带特定主体排除条件的源码可用许可，不是标准 MIT 或 OSI 批准的开源许可。第三方组件继续遵循各自许可证，Python 运行时许可证随便携包保留。原文来源与版本锁定记录见 [许可来源](docs/LICENSE_PROVENANCE.md)。
+
 ## 源码运行
 
 源码仓库不包含 Python 运行时、密钥、个人项目和历史记录。安装 Python 3.10+ 后：

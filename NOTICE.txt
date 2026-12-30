@@ -1,4 +1,7 @@
 原始原型代码与既有素材来自用户提供的初始材料。
 后续增强使用 AI 辅助开发，公开发布检查见 docs/RELEASE_CHECK.md，界面约定见 docs/UI_DESIGN.md。
-未为原始代码新增开源许可或验证其权属，团队应据实确认来源与实际贡献。
+本项目采用 MIT + NO CLAUDE License (MITNC-1.0)，完整条款见 LICENSE。
+非排除方可按原文使用、修改、分发及商用；Anthropic 及相关排除方不获得授权。不另加全面禁商条款。
+版权署名使用仓库维护者 morpheus980506-hub and contributors；原材料与贡献者的既有署名应予保留，不表示维护者独占所有贡献的著作权。
+第三方材料和组件继续适用其原许可；本项目许可不覆盖或替换第三方许可。
 源码仓库不包含运行时。Windows 便携 Release 沿用原包中的 Python 运行时并保留 runtime/python/LICENSE.txt。
