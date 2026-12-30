@@ -4,6 +4,7 @@
 **/model-profiles.json
 **/__pycache__
 **/*.pyc
+**/*.dump
 .git
 runtime
 work

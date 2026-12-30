@@ -16,8 +16,9 @@ CONFIG = ROOT / 'lab/.env'
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='虚拟设备 → MQTT → PostgreSQL 只读联调环境')
-    parser.add_argument('action', choices=('init','start','status','stop','test'))
+    parser.add_argument('action', choices=('init','start','status','stop','test','backup'))
     parser.add_argument('--no-open',action='store_true')
+    parser.add_argument('--out',type=Path,help='PostgreSQL 备份的新文件路径，不覆盖已有文件')
     args = parser.parse_args(argv)
     if args.action in ('init','start') and not CONFIG.exists():
         with CONFIG.open('x',encoding='ascii') as stream:
@@ -44,6 +45,26 @@ def main(argv=None):
         if check.returncode:
             print('Docker 引擎尚未运行，请先启动 Docker Desktop，再重试。')
             return 2
+        if args.action == 'backup':
+            if args.out is None:
+                parser.error('backup 需要 --out 指定新文件路径')
+            created=False
+            try:
+                with args.out.open('xb') as stream:
+                    created=True
+                    dump=base+['exec','-T','db','pg_dump','-U','zc_lab','-d','zc_lab','--format=custom','--schema=zc_lab','--no-owner','--no-acl']
+                    result=subprocess.run(dump,env=env,stdout=stream)
+                    stream.flush();os.fsync(stream.fileno())
+                if result.returncode or args.out.stat().st_size < 5:
+                    raise OSError('dump failed')
+                with args.out.open('rb') as stream:
+                    if stream.read(5)!=b'PGDMP':raise OSError('dump format invalid')
+                print('PostgreSQL 联调数据已备份。此文件不包含工作台项目或 MQTT 队列。')
+                return 0
+            except OSError:
+                if created:args.out.unlink(missing_ok=True)
+                print('数据库备份失败：目标须为新文件，且数据库必须可用；没有覆盖已有备份。')
+                return 2
         if args.action == 'status':
             command = base + ['ps']
         elif args.action == 'stop':

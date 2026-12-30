@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="组态智构 —— 从自然语言需求与设备点位表出发，自动生成可运行、可交互、可嵌入的工业监控组态工程。">
   <title>组态智构 · 项目工作台</title>
+  <style>
+    #entryNotice{display:none;box-sizing:border-box;max-width:680px;margin:8vh auto;padding:28px;background:#fff;border:1px solid #ccd4dc;border-radius:4px;font:15px/1.8 "Microsoft YaHei",system-ui,sans-serif;color:#33414e}#entryNotice h1{font-size:22px;margin-top:0}#entryNotice a,#entryNotice button{display:inline-block;padding:8px 14px;margin:8px 8px 0 0;border:1px solid #9ab0c5;border-radius:3px;background:#f2f6fa;color:#225a8c;text-decoration:none;font:inherit;cursor:pointer}html[data-entry=blocked] body{margin:0;padding:16px;background:#f4f5f6}html[data-entry=blocked] #entryNotice{display:block}html[data-entry=blocked] .app,html[data-entry=blocked] #modalRoot,html[data-entry=blocked] #toastRoot{display:none!important}
+  </style>
+  <script>
+    (function(){var file=location.protocol==='file:',ready=false,failed=false;function show(reason){if(ready&&!file)return;document.documentElement.dataset.entry='blocked';var p=document.getElementById('entryReason');if(p)p.textContent=reason;}
+      if(file)document.documentElement.dataset.entry='blocked';
+      addEventListener('error',function(e){if(file||ready)return;failed=true;show(e.target&&/^(SCRIPT|LINK)$/.test(e.target.tagName)?'页面资源没有加载完整，请刷新或从启动入口重新打开。':'页面初始化未完成，请检查服务后刷新。');},true);
+      document.addEventListener('DOMContentLoaded',function(){var retry=document.getElementById('entryRetry');retry.onclick=function(){if(file)location.href='http://127.0.0.1:8770/';else location.reload();};if(file)show('你直接打开了 HTML 文件。工作台需要本机服务，不能通过双击这个文件运行。');else setTimeout(function(){if(!ready)show('尚未连接到工作台，请确认启动窗口仍在运行，再点击重新检查。');},8000);});
+      document.addEventListener('zc:ready',function(){ready=true;if(!failed&&!file)delete document.documentElement.dataset.entry;});
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232ee6c5'/%3E%3Cpath d='M17.5 4 8 18h6l-1.5 10L23 14h-6z' fill='%23051d21'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/assets/hmi.css">
   <link rel="stylesheet" href="/assets/studio.css">
@@ -16,6 +27,7 @@
   <link rel="stylesheet" href="/assets/practical.css">
 </head>
 <body class="studio-body">
+  <section id="entryNotice" role="alert"><h1>从启动入口打开工作台</h1><p id="entryReason">正在检查打开方式。</p><ol><li>回到完整解压后的程序文件夹。</li><li>双击“启动增强版.bat”，保留启动窗口。</li><li>打开启动窗口显示的浏览器地址。</li></ol><a href="http://127.0.0.1:8770/">打开默认工作台</a><button id="entryRetry" type="button">重新检查</button><p>如果修改过端口，请使用启动窗口中的实际地址。请勿直接打开 web/index.html。</p></section>
   <div class="app" id="app">
     <!-- ======================= 侧栏 ======================= -->
     <aside class="sidebar" id="sidebar">
@@ -32,6 +44,8 @@
       <nav class="nav">
         <button class="nav-item active" id="navStudio" type="button"><span data-zi="layout" data-size="16"></span>项目</button>
         <button class="nav-item" id="navTemplates" type="button"><span data-zi="grid" data-size="16"></span>模板库</button>
+        <button class="nav-item" id="btnTutorial" type="button">操作演示</button>
+        <button class="nav-item" id="btnVirtualLab" type="button">虚拟设备联调</button>
       </nav>
 
       <div class="nav-label">项目列表 <span id="projCount">0</span></div>
@@ -44,7 +58,7 @@
           <div class="engine-row"><span class="engine-dot" id="engineDot"></span><span id="engineLabel">离线知识引擎</span><span class="engine-ver" id="engineVer">LOCAL</span></div>
           <p id="engineDesc">事件驱动仿真 · 内置规则与领域知识，未配置云端大模型时自动降级。</p>
         </div>
-        <div class="side-links">开发版 1.1.0-dev.1</div>
+        <div class="side-links">开发版 1.1.0-dev.2</div>
         <button class="ghost-btn profile-settings" type="button" id="btnModels">模型接口设置</button>
         <button class="ghost-btn profile-settings" type="button" id="btnMaintenance">维护与备份</button>
       </div>
@@ -133,6 +147,7 @@
   <script src="/assets/charts.js"></script>
   <script src="/assets/runtime.js"></script>
   <script src="/assets/rendering.js"></script>
+  <script src="/assets/connection.js"></script>
   <script src="/assets/studio.js"></script>
   <script src="/assets/workflow.js"></script>
   <script src="/assets/simple.js"></script>
@@ -140,5 +155,6 @@
   <script src="/assets/workspace.js"></script>
   <script src="/assets/models.js"></script>
   <script src="/assets/maintenance.js"></script>
+  <script src="/assets/tutorial.js"></script>
 </body>
 </html>

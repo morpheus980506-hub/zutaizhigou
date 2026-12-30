@@ -17,19 +17,22 @@ class Outbox:
     def append(self, p):
         raw = contract.encode(p)
         contract.parse(raw)
-        if len(list(self.folder.glob('*.json'))) >= self.limit:
-            raise RuntimeError('outbox_full_acquisition_paused')
         target = self.folder / (p['eventId'] + '.json')
         if target.exists():
             if target.read_bytes() != raw:
                 raise ValueError('outbox_event_id_conflict')
             return
+        if len(list(self.folder.glob('*.json'))) >= self.limit:
+            raise RuntimeError('outbox_full_acquisition_paused')
         tmp = target.with_suffix('.tmp')
-        with tmp.open('wb') as stream:
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(tmp, target)
+        try:
+            with tmp.open('wb') as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(tmp, target)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def flush(self, client):
         for file in sorted(self.folder.glob('*.json'), key=lambda p: (p.stat().st_mtime_ns, p.name)):
@@ -62,6 +65,9 @@ def main():
         while True:
             started = time.monotonic()
             try:
+                # Drain an already full buffer before attempting new acquisition.
+                if client.is_connected():
+                    outbox.flush(client)
                 for p in sample(tick):
                     outbox.append(p)
                 if client.is_connected():

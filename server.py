@@ -19,11 +19,13 @@ import math
 import html
 import os
 import re
+import shutil
 import sys
 import threading
 import time
 import traceback
 import urllib.parse
+import urllib.request
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -333,6 +335,22 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/models":
                 from app import model_profiles
                 self.json(dict(ok=True, **model_profiles.public()))
+                return
+            if path == "/api/lab/status":
+                ready = False
+                try:
+                    class NoLabRedirect(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self, *args):
+                            return None
+                    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoLabRedirect)
+                    with opener.open('http://127.0.0.1:8870/api/health', timeout=1) as response:
+                        data = json.loads(response.read(8192))
+                    ready = data.get('ok') is True and data.get('lab') is True and data.get('source') == 'virtual-device' and data.get('database') == 'PostgreSQL'
+                except (OSError, ValueError, AttributeError):
+                    pass
+                docker = bool(shutil.which('docker'))
+                message = '虚拟联调环境已就绪，可打开只读联调台。' if ready else '未检测到 Docker；请先安装并启动 Docker Desktop，再运行“启动虚拟联调.bat”。普通工作台和教程不受影响。' if not docker else '虚拟联调尚未就绪，请启动 Docker Desktop，再双击“启动虚拟联调.bat”。'
+                self.json(dict(ok=True, dashboardReady=ready, dockerCliAvailable=docker, message=message), headers={'Cache-Control':'no-store'})
                 return
             if path == "/api/maintenance":
                 profile = urllib.parse.parse_qs(parsed.query).get("profile", ["local"])[0]

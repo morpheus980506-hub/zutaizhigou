@@ -23,7 +23,7 @@ def main():
     problems=[]
     for name in names:
         parts=Path(name).parts
-        if name.startswith(DENIED_DIRS) or parts[-1] in DENIED_FILES or (parts[-1].startswith('.env') and parts[-1]!='.env.example') or name.endswith(('.zip','.log','.tmp','.pem','.key','.pyc')) or '__pycache__' in parts:
+        if name.startswith(DENIED_DIRS) or parts[-1] in DENIED_FILES or (parts[-1].startswith('.env') and parts[-1]!='.env.example') or name.endswith(('.zip','.dump','.log','.tmp','.pem','.key','.pyc')) or '__pycache__' in parts:
             problems.append((name,'local/generated/sensitive file'))
         raw=subprocess.run(['git','show',':'+name],cwd=ROOT,capture_output=True,check=True).stdout
         for label,pattern in PATTERNS.items():
