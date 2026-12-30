@@ -1,0 +1,88 @@
+name: zutaizhigou-virtual-lab
+x-lab: &lab
+  build:
+    context: ..
+    dockerfile: lab/Dockerfile
+  image: zutaizhigou-virtual-lab:dev
+  init: true
+  restart: unless-stopped
+  environment: &labenv
+    ZC_LAB_DSN: "postgresql://zc_lab:${ZC_LAB_DB_PASSWORD:?Run scripts/lab.py init first}@db:5432/zc_lab"
+    ZC_LAB_MQTT_HOST: broker
+  depends_on:
+    db:
+      condition: service_healthy
+    broker:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: zc_lab
+      POSTGRES_DB: zc_lab
+      POSTGRES_PASSWORD: ${ZC_LAB_DB_PASSWORD:?Run scripts/lab.py init first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U zc_lab -d zc_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  broker:
+    image: eclipse-mosquitto:2.0.23
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqttdata:/mosquitto/data
+    healthcheck:
+      test: [CMD, mosquitto_pub, -h, localhost, -t, lab/health, -m, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  ingestor:
+    <<: *lab
+    command: [python, -m, lab.ingestor]
+    healthcheck:
+      test: [CMD, python, -c, "from pathlib import Path; assert Path('/tmp/zc-subscribed').exists()"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  gateway:
+    <<: *lab
+    command: [python, -m, lab.gateway]
+    volumes:
+      - outbox:/outbox
+    depends_on:
+      ingestor:
+        condition: service_healthy
+  dashboard:
+    <<: *lab
+    ports:
+      - "127.0.0.1:8870:8870"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8870/api/health',timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  test:
+    <<: *lab
+    profiles: [test]
+    restart: "no"
+    command: [python, -m, unittest, discover, -s, tests, -p, test_lab_integration.py, -v]
+    environment:
+      <<: *labenv
+      ZC_LAB_INTEGRATION: "1"
+      ZC_LAB_HTTP: http://dashboard:8870
+    depends_on:
+      dashboard:
+        condition: service_healthy
+      ingestor:
+        condition: service_healthy
+volumes:
+  pgdata:
+  mqttdata:
+  outbox:
+networks:
+  default:
+    internal: true

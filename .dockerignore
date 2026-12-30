@@ -1,0 +1,13 @@
+**/.env
+**/.env.*
+**/ai.env
+**/model-profiles.json
+**/__pycache__
+**/*.pyc
+.git
+runtime
+work
+outputs
+data/projects
+data/history
+docs/verification

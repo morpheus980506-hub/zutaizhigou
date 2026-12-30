@@ -27,3 +27,22 @@ jobs:
       - run: python scripts/verify_all.py
       - run: node tests/runtime_commands.test.js
       - run: python scripts/check_public_files.py
+  virtual-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python scripts/lab.py init
+      - run: python scripts/lab.py start --no-open
+      - run: python scripts/lab.py test
+      - name: Lab status
+        if: always()
+        run: docker compose --project-directory lab -f lab/compose.yml ps
+      - name: Shutdown without deleting data volumes
+        if: always()
+        run: python scripts/lab.py stop
