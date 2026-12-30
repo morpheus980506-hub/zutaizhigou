@@ -406,7 +406,7 @@
         a.target = '_blank';
         a.rel = 'noopener';
         a.title = '在新标签页中打开独立组态画面（可在浏览器中全屏演示）';
-        a.href = '/embed/' + encodeURIComponent(project.id) + '?page=' + encodeURIComponent(page.id);
+        a.href = '/preview/' + encodeURIComponent(project.id) + '?page=' + encodeURIComponent(page.id);
         a.textContent = '全屏预览 ↗';
         meta.appendChild(a);
       }

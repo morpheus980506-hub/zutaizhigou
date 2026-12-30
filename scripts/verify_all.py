@@ -24,6 +24,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="zutaizhigou-verify-") as tmp:
         model_profiles.FILE = Path(tmp) / 'model-profiles.json'
         env['ZC_MODEL_PROFILES_FILE'] = str(model_profiles.FILE)
+        server.EXPERIMENTS_FILE = Path(tmp) / 'experiment-records.json'
+        env['ZC_EXPERIMENTS_FILE'] = str(server.EXPERIMENTS_FILE)
         server.PROJECTS_DIR = Path(tmp) / "data/projects"
         server.PROJECTS_DIR.mkdir(parents=True)
         server.FLOW = workflow.Workflow(Path(tmp), server.load_project, server.save_project, server._PROJECT_LOCK)
@@ -35,6 +37,9 @@ def main():
             ("smoke", ["tests/smoke_test.py"]),
             ("ai_mock", ["tests/ai_mock_test.py"]),
             ("engineering", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_engineering.py", "-v"]),
+            ("experiments", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_experiments.py", "-v"]),
+            ("deliverables", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_deliverables.py", "-v"]),
+            ("integration_regressions", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_integration_regressions.py", "-v"]),
             ("model_profiles", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_model_profiles.py", "-v"]),
             ("maintenance", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_maintenance.py", "-v"]),
             ("virtual_lab_contract", ["-m", "unittest", "discover", "-s", "tests", "-p", "test_virtual_lab.py", "-v"]),

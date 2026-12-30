@@ -1,5 +1,6 @@
 """Local named Chat Completions profiles. Public views never include keys."""
 import json
+import math
 import os
 import threading
 import uuid
@@ -67,6 +68,13 @@ def save(body):
                 raise ValueError('接口地址已改变，请重新填写 API Key，或勾选清除密钥')
             key = old.get('key', '')
         row = {'id': pid, 'name': name, 'base': base.rstrip('/'), 'model': model, 'key': key}
+        for field, high in (('temperature', 2), ('top_p', 1)):
+            value = body.get(field, old.get(field) if old else None)
+            if value in (None, ''):
+                continue
+            if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= high:
+                raise ValueError(field + ' 超出有效范围')
+            row[field] = value
         data['profiles'] = [row if p['id'] == pid else p for p in data['profiles']] if old else data['profiles'] + [row]
         write(data)
         return pid

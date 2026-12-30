@@ -4,7 +4,7 @@ chcp 65001 >nul
 cd /d "%~dp0"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
-set "ZC_PORT=8770"
+set "ZC_PORT=8784"
 if not "%~1"=="" set "ZC_PORT=%~1"
 set "TASK_PY=%~dp0runtime\python\python.exe"
 set "TASK_PY_ARGS="

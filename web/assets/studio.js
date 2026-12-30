@@ -336,7 +336,7 @@
     const inStudio = view === 'studio';
     $('#welcome').classList.toggle('hidden', view !== 'welcome');
     $('#studio').classList.toggle('hidden', !inStudio);
-    ['#btnReset', '#btnExport', '#btnEmbed', '#btnReview', '#btnEvidence', '#simpleEdit', '#easyHome', '#livePill'].forEach((sel) => $(sel).classList.toggle('hidden', !inStudio));
+    ['#btnReset', '#btnExport', '#btnEmbed', '#btnReview', '#btnEvidence', '#btnDeliverable', '#simpleEdit', '#easyHome', '#livePill'].forEach((sel) => $(sel).classList.toggle('hidden', !inStudio));
     $('#btnHelp').classList.remove('hidden');
     $('#navStudio').classList.toggle('active', view === 'welcome' || view === 'studio');
     $('#navSamples').classList.remove('active');

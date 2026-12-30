@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DENIED_DIRS=('data/projects/','data/history/','runtime/','work/','outputs/','docs/verification/','docs/qa/')
-DENIED_FILES={'ai.env','model-profiles.json','model-profiles.tmp','release-manifest.json'}
+DENIED_FILES={'ai.env','model-profiles.json','model-profiles.tmp','experiment-records.json','release-manifest.json'}
 PATTERNS={
     'GitHub token':re.compile(rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})\b'),
     'API token':re.compile(rb'\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b'),

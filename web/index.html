@@ -12,7 +12,7 @@
     (function(){var file=location.protocol==='file:',ready=false,failed=false;function show(reason){if(ready&&!file)return;document.documentElement.dataset.entry='blocked';var p=document.getElementById('entryReason');if(p)p.textContent=reason;}
       if(file)document.documentElement.dataset.entry='blocked';
       addEventListener('error',function(e){if(file||ready)return;failed=true;show(e.target&&/^(SCRIPT|LINK)$/.test(e.target.tagName)?'页面资源没有加载完整，请刷新或从启动入口重新打开。':'页面初始化未完成，请检查服务后刷新。');},true);
-      document.addEventListener('DOMContentLoaded',function(){var retry=document.getElementById('entryRetry');retry.onclick=function(){if(file)location.href='http://127.0.0.1:8770/';else location.reload();};if(file)show('你直接打开了 HTML 文件。工作台需要本机服务，不能通过双击这个文件运行。');else setTimeout(function(){if(!ready)show('尚未连接到工作台，请确认启动窗口仍在运行，再点击重新检查。');},8000);});
+      document.addEventListener('DOMContentLoaded',function(){var retry=document.getElementById('entryRetry');retry.onclick=function(){if(file)location.href='http://127.0.0.1:8784/';else location.reload();};if(file)show('你直接打开了 HTML 文件。工作台需要本机服务，不能通过双击这个文件运行。');else setTimeout(function(){if(!ready)show('尚未连接到工作台，请确认启动窗口仍在运行，再点击重新检查。');},8000);});
       document.addEventListener('zc:ready',function(){ready=true;if(!failed&&!file)delete document.documentElement.dataset.entry;});
     })();
   </script>
@@ -25,9 +25,10 @@
   <link rel="stylesheet" href="/assets/workspace.css">
   <link rel="stylesheet" href="/assets/interface.css">
   <link rel="stylesheet" href="/assets/practical.css">
+  <link rel="stylesheet" href="/assets/centers.css">
 </head>
 <body class="studio-body">
-  <section id="entryNotice" role="alert"><h1>从启动入口打开工作台</h1><p id="entryReason">正在检查打开方式。</p><ol><li>回到完整解压后的程序文件夹。</li><li>双击“启动增强版.bat”，保留启动窗口。</li><li>打开启动窗口显示的浏览器地址。</li></ol><a href="http://127.0.0.1:8770/">打开默认工作台</a><button id="entryRetry" type="button">重新检查</button><p>如果修改过端口，请使用启动窗口中的实际地址。请勿直接打开 web/index.html。</p></section>
+  <section id="entryNotice" role="alert"><h1>从启动入口打开工作台</h1><p id="entryReason">正在检查打开方式。</p><ol><li>回到完整解压后的程序文件夹。</li><li>双击“启动增强版.bat”，保留启动窗口。</li><li>打开启动窗口显示的浏览器地址。</li></ol><a href="http://127.0.0.1:8784/">打开默认工作台</a><button id="entryRetry" type="button">重新检查</button><p>如果修改过端口，请使用启动窗口中的实际地址。请勿直接打开 web/index.html。</p></section>
   <div class="app" id="app">
     <!-- ======================= 侧栏 ======================= -->
     <aside class="sidebar" id="sidebar">
@@ -44,6 +45,8 @@
       <nav class="nav">
         <button class="nav-item active" id="navStudio" type="button"><span data-zi="layout" data-size="16"></span>项目</button>
         <button class="nav-item" id="navTemplates" type="button"><span data-zi="grid" data-size="16"></span>模板库</button>
+        <button class="nav-item" id="navReview" type="button"><span data-zi="shield" data-size="16"></span>复核中心<span class="nav-badge hidden" id="navReviewBadge">0</span></button>
+        <button class="nav-item" id="navExperiments" type="button"><span data-zi="trend" data-size="16"></span>对照实验</button>
         <button class="nav-item" id="btnTutorial" type="button">操作演示</button>
         <button class="nav-item" id="btnVirtualLab" type="button">虚拟设备联调</button>
       </nav>
@@ -58,7 +61,7 @@
           <div class="engine-row"><span class="engine-dot" id="engineDot"></span><span id="engineLabel">离线知识引擎</span><span class="engine-ver" id="engineVer">LOCAL</span></div>
           <p id="engineDesc">事件驱动仿真 · 内置规则与领域知识，未配置云端大模型时自动降级。</p>
         </div>
-        <div class="side-links">开发版 1.1.0-dev.2</div>
+        <div class="side-links">开发版 1.2.0-dev.1</div>
         <button class="ghost-btn profile-settings" type="button" id="btnModels">模型接口设置</button>
         <button class="ghost-btn profile-settings" type="button" id="btnMaintenance">维护与备份</button>
       </div>
@@ -88,6 +91,7 @@
               <button class="ghost-btn" type="button" id="easyNewProject">创建新项目</button>
               <button class="ghost-btn hidden" id="btnReview" type="button">复核与版本</button>
               <button class="ghost-btn hidden" id="btnEvidence" type="button">下载证据包</button>
+              <button class="ghost-btn hidden" id="btnDeliverable" type="button">标准工程成果包</button>
               <button class="ghost-btn hidden" id="btnExport" type="button">导出项目文件</button>
               <button class="ghost-btn hidden" id="btnEmbed" type="button">分享与网页嵌入</button>
               <button class="ghost-btn" id="btnImport" type="button">导入自己的设备表</button>
@@ -150,6 +154,7 @@
   <script src="/assets/connection.js"></script>
   <script src="/assets/studio.js"></script>
   <script src="/assets/workflow.js"></script>
+  <script src="/assets/centers.js"></script>
   <script src="/assets/simple.js"></script>
   <script src="/assets/easy.js"></script>
   <script src="/assets/workspace.js"></script>

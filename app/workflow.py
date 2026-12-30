@@ -10,7 +10,7 @@ import uuid
 import zipfile
 from datetime import datetime
 
-from . import assurance, engine
+from . import assurance, engine, governance
 from .version import VERSION as APP_VERSION
 
 
@@ -69,7 +69,19 @@ class Workflow:
             else:
                 candidate = None
         if candidate is None:
-            candidate = engine.generate(body.get("input", raw_input(current)), mode=body.get("mode", "offline"))
+            inp = body.get("input", raw_input(current))
+            mode = body.get("mode", "offline")
+            candidate = engine.generate(inp, mode=mode)
+            if candidate.get("engine", {}).get("mode") == "ai":
+                baseline = engine.generate(inp, mode="offline")
+                governance.prepare_ai(candidate, baseline)
+            else:
+                governance.ensure(candidate)
+            impact = assurance.impact_analysis(raw_input(current), raw_input(candidate), current, candidate, mode)
+            if mode == "offline":
+                candidate = assurance.merge_incremental(current, candidate, impact)
+            else:
+                candidate["lastImpact"] = impact
             overrides = body.get("overrides", current.get("overrides", {}))
             assurance.apply_overrides(candidate, overrides)
             candidate["overrides"] = copy.deepcopy(overrides)
@@ -77,6 +89,7 @@ class Workflow:
         candidate["createdAt"] = current["createdAt"]
         candidate["revision"] = current.get("revision", 1) + 1
         candidate["review"] = {"status": "pending", "note": "配置修改后须重新人工复核"}
+        governance.mark_draft(candidate)
         note = body.get("note", "")
         if not isinstance(note, str) or not 2 <= len(note.strip()) <= 300:
             raise ValueError("请填写 2—300 字的修改说明")
@@ -86,6 +99,7 @@ class Workflow:
         candidate["configurationFingerprint"] = assurance.fingerprint(assurance.configuration(candidate))
         candidate["inputFingerprint"] = assurance.fingerprint(raw_input(candidate))
         diff = assurance.changes(current, candidate)
+        candidate["lastChangeCount"] = diff["count"]
         token = uuid.uuid4().hex
         with self.lock:
             self.drafts = {k: v for k, v in self.drafts.items() if time.monotonic() - v["time"] < 900}
@@ -113,6 +127,29 @@ class Workflow:
             self.drafts.pop(body["draftId"])
             return p
 
+    def resolve_ai(self, pid, body):
+        with self.lock:
+            current = self.load(pid)
+            if body.get("baseRevision") != current.get("revision", 1):
+                raise Conflict("工程已更新，请重新打开后再处理 AI 建议")
+            candidate = governance.apply_decisions(current, body.get("decisions"), body.get("reviewer", ""), body.get("note", ""))
+            candidate["id"] = pid
+            candidate["createdAt"] = current["createdAt"]
+            candidate["revision"] = current.get("revision", 1) + 1
+            candidate["changeNote"] = "AI 建议逐项人工确认"
+            candidate["validation"] = engine.validate_project(candidate)
+            candidate["audit"] = assurance.audit(candidate)
+            if not candidate["audit"]["ok"]:
+                raise ValueError("AI 决定导致独立检查失败，请保持点位与告警等相关配置一致")
+            candidate["configurationFingerprint"] = assurance.fingerprint(assurance.configuration(candidate))
+            candidate["inputFingerprint"] = assurance.fingerprint(raw_input(candidate))
+            diff = assurance.changes(current, candidate)
+            candidate["lastChangeCount"] = diff["count"]
+            self.snapshot(current)
+            self.save(candidate)
+            self.snapshot(candidate)
+            return candidate
+
     def confirm(self, pid, body):
         with self.lock:
             p = self.load(pid)
@@ -128,8 +165,12 @@ class Workflow:
                 raise ValueError("独立检查存在错误，不能确认")
             if p.get("review", {}).get("status") == "confirmed":
                 raise Conflict("此版本已复核；修改配置后可复核新版本")
+            elapsed = body.get("reviewElapsedSeconds")
+            if elapsed is not None and (type(elapsed) not in (int, float) or not 0 <= elapsed <= 604800):
+                raise ValueError("复核耗时记录无效")
             self.snapshot(p)
-            p["review"] = {"status": "confirmed", "reviewer": reviewer.strip(), "note": note.strip(), "at": now(), "configurationFingerprint": assurance.fingerprint(assurance.configuration(p)), "scope": "本地人工记录，非身份认证或官方验收"}
+            governance.publish(p, reviewer, note, body.get("acknowledged"), elapsed)
+            p["review"]["changeCount"] = p.get("lastChangeCount", 0)
             self.save(p)
             self.snapshot(p)
             return p
@@ -144,6 +185,10 @@ class Workflow:
             "input.json": raw_input(p),
             "audit.json": audit,
             "review.json": p.get("review", {"status": "pending"}),
+            "ai-suggestions.json": p.get("aiSuggestions", []),
+            "ai-review.json": p.get("aiReview", {}),
+            "publication.json": p.get("publication", {"status": "draft"}),
+            "change-impact.json": p.get("lastImpact", {}),
             "history.json": history,
             "generation-trace.json": {"trace": p.get("trace", []), "totalMs": p.get("traceTotalMs"), "engine": p.get("engine"), "aiDecisions": p.get("aiDecisions", {})},
             "requirement-review.json": {"requirement": p.get("requirement", ""), "candidateMappings": p.get("requirementItems", []), "literalThresholdChecks": audit.get("requirementThresholds", []), "note": "映射为候选承载关系；阈值仅按显式点名与单位做保守匹配，未自动证明逐条需求满足。请结合复核记录核查。"},

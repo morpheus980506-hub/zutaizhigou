@@ -2,7 +2,7 @@
 """组态智构 · 本地 B/S 服务（仅依赖 Python 标准库）
 
 启动：  python server.py --open
-默认：  http://127.0.0.1:8770
+默认：  http://127.0.0.1:8784
 
 本服务同时提供：
   · /                     组态智构创作台（Studio）
@@ -32,17 +32,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+STORAGE_ROOT = Path(os.environ.get("ZC_STORAGE_ROOT", str(ROOT)))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
-from app import ai, engine, assurance, workflow, maintenance  # noqa: E402
+from app import ai, engine, assurance, workflow, maintenance, governance, evaluation, experiments, deliverables  # noqa: E402
 from app.version import VERSION  # noqa: E402
 
 WEB_DIR = ROOT / "web"
 SAMPLES_DIR = ROOT / "data" / "samples"
-PROJECTS_DIR = ROOT / "data" / "projects"
+PROJECTS_DIR = Path(os.environ.get("ZC_PROJECTS_DIR", str(ROOT / "data" / "projects")))
+EXPERIMENTS_FILE = Path(os.environ.get("ZC_EXPERIMENTS_FILE", str(ROOT / "data" / "experiment-records.json")))
 PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
 SAMPLE_ORDER = ["pump_station", "cold_station", "building_distribution"]
 PID_RE = r"pjt_[a-f0-9]{10}"
@@ -113,12 +115,13 @@ def load_project(pid: str):
     with _PROJECT_LOCK:
         if not path.is_file():
             raise KeyError("工程不存在或已删除")
-        return _read_json(path)
+        return governance.ensure(_read_json(path))
 
 
 def save_project(project) -> None:
     path = _project_path(project["id"])
     with _PROJECT_LOCK:
+        governance.ensure(project)
         project["updatedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
         _atomic_write(path, project)
 
@@ -136,6 +139,8 @@ def project_meta(p):
         "counts": {"devices": len(p.get("devices", [])), "points": len(p.get("points", [])), "connections": len(p.get("connections", []))},
         "alarms": len(p.get("alarms", [])),
         "revision": p.get("revision", 1), "review": p.get("review", {"status": "pending"}),
+        "publication": p.get("publication", {"status": "draft"}),
+        "aiPending": governance.pending_count(p),
         "audit": {k: v for k, v in p.get("audit", {}).items() if k in ("errors", "warnings", "ok")},
     }
 
@@ -219,7 +224,7 @@ def reset_live(pid: str, base_revision=None):
         return {"liveValues": p["liveValues"], "changed": [k for k in p["liveValues"]]}
 
 
-FLOW = workflow.Workflow(ROOT, load_project, save_project, _PROJECT_LOCK)
+FLOW = workflow.Workflow(STORAGE_ROOT, load_project, save_project, _PROJECT_LOCK)
 
 
 # ----------------------------------------------------------------------------
@@ -288,9 +293,9 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError(f"请求体不是合法 JSON：{exc}")
 
     def _safe_host(self):
-        host = (self.headers.get("Host") or "127.0.0.1:8770").strip()
+        host = (self.headers.get("Host") or "127.0.0.1:8784").strip()
         if not re.fullmatch(r"[A-Za-z0-9.\-:\[\]]{3,80}", host):
-            host = "127.0.0.1:8770"
+            host = "127.0.0.1:8784"
         return host
 
     # -- static --------------------------------------------------------------
@@ -386,7 +391,14 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/projects":
                 self.json({"ok": True, "projects": list_projects()})
                 return
-            m = re.fullmatch(r"/api/projects/(" + PID_RE + r")/(history|evidence|audit)", path)
+            if path == "/api/experiments":
+                self.json({"ok": True, **experiments.listing(EXPERIMENTS_FILE)})
+                return
+            if path == "/api/experiments/export.csv":
+                self._send(200, experiments.export_csv(EXPERIMENTS_FILE), "text/csv; charset=utf-8",
+                           {"Content-Disposition": 'attachment; filename="experiment-records.csv"', "Cache-Control": "no-store"})
+                return
+            m = re.fullmatch(r"/api/projects/(" + PID_RE + r")/(history|evidence|package|audit)", path)
             if m:
                 try:
                     pid, action = m.groups()
@@ -394,6 +406,9 @@ class Handler(BaseHTTPRequestHandler):
                         self.json({"ok": True, "history": FLOW.history(pid)})
                     elif action == "audit":
                         self.json({"ok": True, "audit": assurance.audit(load_project(pid))})
+                    elif action == "package":
+                        archive = deliverables.export_package(load_project(pid), VERSION)
+                        self._send(200, archive, "application/zip", {"Content-Disposition": f'attachment; filename="{pid}-engineering-package.zip"', "Cache-Control": "no-store"})
                     else:
                         self._send(200, FLOW.evidence(pid), "application/zip", {"Content-Disposition": f'attachment; filename="{pid}-evidence.zip"', "Cache-Control": "no-store"})
                 except KeyError as exc:
@@ -421,6 +436,9 @@ class Handler(BaseHTTPRequestHandler):
                 except KeyError as exc:
                     self.fail(404, str(exc))
                     return
+                if not governance.publishable(p):
+                    self.fail(403, "当前配置尚未完成人工复核与发布，请先在“复核与版本”中处理")
+                    return
                 host = self._safe_host()
                 base = f"http://{host}"
                 pages = [{"id": pg["id"], "name": pg["name"], "kind": pg["kind"],
@@ -439,21 +457,38 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/", "/index.html"):
                 self._serve_page("index.html")
                 return
-            m = re.fullmatch(r"/embed/(" + PID_RE + r")/?", path)
+            m = re.fullmatch(r"/preview/(" + PID_RE + r")/?", path)
             if m:
                 try:
                     load_project(m.group(1))
                 except KeyError as exc:
                     self.fail(404, str(exc))
                     return
+                # Internal full-screen preview remains available for drafts;
+                # it is not the public/embed integration endpoint.
+                self._serve_page("embed.html", embed=False)
+                return
+            m = re.fullmatch(r"/embed/(" + PID_RE + r")/?", path)
+            if m:
+                try:
+                    project = load_project(m.group(1))
+                except KeyError as exc:
+                    self.fail(404, str(exc))
+                    return
+                if not governance.publishable(project):
+                    self.fail(403, "工程尚未复核发布，独立嵌入访问已关闭")
+                    return
                 self._serve_page("embed.html", embed=True)
                 return
             m = re.fullmatch(r"/portal-demo/(" + PID_RE + r")/?", path)
             if m:
                 try:
-                    load_project(m.group(1))
+                    project = load_project(m.group(1))
                 except KeyError as exc:
                     self.fail(404, str(exc))
+                    return
+                if not governance.publishable(project):
+                    self.fail(403, "工程尚未复核发布，第三方门户示例已关闭")
                     return
                 self._serve_page("portal.html", embed=True)
                 return
@@ -508,6 +543,16 @@ class Handler(BaseHTTPRequestHandler):
                 except (ValueError, RuntimeError) as exc:
                     self.fail(422, str(exc))
                 return
+            m = re.fullmatch(r"/api/experiments/(exp_[a-f0-9]{12})/verification", path)
+            if m:
+                try:
+                    record = experiments.update(m.group(1), body, EXPERIMENTS_FILE)
+                    self.json({"ok": True, "record": record})
+                except KeyError as exc:
+                    self.fail(404, str(exc))
+                except (ValueError, TypeError) as exc:
+                    self.fail(422, str(exc))
+                return
             if path == "/api/preflight":
                 self.json({"ok": True, "check": assurance.preflight(body)})
                 return
@@ -518,7 +563,13 @@ class Handler(BaseHTTPRequestHandler):
                 except (ValueError, __import__("csv").Error) as exc:
                     self.fail(422, str(exc))
                 return
-            m = re.fullmatch(r"/api/projects/(" + PID_RE + r")/(preview|commit|review|compare)", path)
+            if path == "/api/import/package":
+                try:
+                    self.json({"ok": True, **deliverables.import_package(body.get("archiveBase64"))})
+                except (ValueError, TypeError, KeyError) as exc:
+                    self.fail(422, str(exc))
+                return
+            m = re.fullmatch(r"/api/projects/(" + PID_RE + r")/(preview|commit|review|ai-decisions|compare)", path)
             if m:
                 try:
                     pid, action = m.groups()
@@ -531,14 +582,13 @@ class Handler(BaseHTTPRequestHandler):
                         self.json({"ok": True, "project": FLOW.commit(pid, body)})
                     elif action == "review":
                         self.json({"ok": True, "project": FLOW.confirm(pid, body)})
+                    elif action == "ai-decisions":
+                        self.json({"ok": True, "project": FLOW.resolve_ai(pid, body)})
                     else:
-                        if not ai.status()["configured"]:
-                            raise ValueError("尚未配置真实模型；请配置 ai.env 后再进行实测对比")
                         p = load_project(pid)
-                        inp = workflow.raw_input(p)
-                        baseline = engine.generate(inp, mode="offline")
-                        enhanced = engine.generate(inp, mode="auto")
-                        self.json({"ok": True, "comparison": {"inputFingerprint": assurance.fingerprint(inp), "baseline": {"engine": baseline["engine"], "ms": baseline["traceTotalMs"], "audit": baseline["audit"]}, "enhanced": {"engine": enhanced["engine"], "ms": enhanced["traceTotalMs"], "audit": enhanced["audit"], "decisions": enhanced.get("aiDecisions", {})}, "diff": assurance.changes(baseline, enhanced), "note": "仅比较同一输入的两次生成结果和耗时，不自动评判语义质量；未应用人工修正，也未更改当前工程。"}})
+                        comparison = evaluation.compare_three(workflow.raw_input(p), body.get("costPer1kTokens"))
+                        record = experiments.create(p, comparison, comparison["interface"], VERSION, EXPERIMENTS_FILE)
+                        self.json({"ok": True, "comparison": comparison, "record": record})
                 except workflow.Conflict as exc:
                     self.fail(409, str(exc))
                 except engine.InputError as exc:
@@ -558,6 +608,11 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 try:
                     project = engine.generate(body, mode=mode)
+                    if project.get("engine", {}).get("mode") == "ai":
+                        baseline = engine.generate(body, mode="offline")
+                        governance.prepare_ai(project, baseline)
+                    else:
+                        governance.ensure(project)
                     if "overrides" in body:
                         assurance.apply_overrides(project, body["overrides"])
                         project["overrides"] = copy.deepcopy(body["overrides"])
@@ -573,6 +628,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (ValueError, TypeError, KeyError) as exc:
                     self.fail(422, "人工修正无效：" + str(exc))
                     return
+                governance.mark_draft(project)
                 save_project(project)
                 FLOW.snapshot(project)
                 result = dict(project)
@@ -647,7 +703,7 @@ class Server(ThreadingHTTPServer):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="组态智构 · 本地 B/S 服务")
     parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"), help="监听地址，默认本机 127.0.0.1")
-    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8770"), help="监听端口，默认 8770")
+    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8784"), help="监听端口，默认 8784")
     parser.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
     args = parser.parse_args(argv)
     if args.host not in ("127.0.0.1", "localhost"):
