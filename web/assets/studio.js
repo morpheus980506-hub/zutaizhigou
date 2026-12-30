@@ -53,12 +53,13 @@
 
   async function api(path, opts) {
     opts = opts || {};
+    if((opts.method || 'GET')!=='GET' && window.ZConnection?.offline)throw new Error('本机服务尚未恢复连接，输入已保留；请先点击“重新连接”。');
     const init = { method: opts.method || 'GET', headers: Object.assign({ 'Accept': 'application/json' }, opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}), cache: 'no-store' };
     if (opts.body !== undefined) init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
     if(typeof AbortSignal!=='undefined' && AbortSignal.timeout)init.signal=AbortSignal.timeout(45000);
     let res;
     try { res = await fetch(path, init); }
-    catch (e) { throw new Error(e.name==='TimeoutError'?'请求超时，请刷新确认结果后再重试。':'无法连接本地服务，请确认组态智构服务正在运行'); }
+    catch (e) { window.ZConnection?.setOnline(false);throw new Error(e.name==='TimeoutError'?'请求超时，结果尚未确认。请恢复连接后核对项目，勿重复提交。':'本次请求因连接中断未完成，输入已保留。恢复连接后请核对状态再重试。'); }
     let data = null;
     try { data = await res.json(); } catch (e) { /* ignore */ }
     if (!res.ok || !data || data.ok === false) {
@@ -124,7 +125,7 @@
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && !opts.static) closeModal(); });
     modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeModal(); });
     if (opts.onMount) {
-      try { opts.onMount(modal, wrap); }
+      try { const cleanup=opts.onMount(modal, wrap);if(typeof cleanup==='function' && state.modal?.modal===modal)state.modal.cleanup=cleanup; }
       catch (err) { console.error('[modal]', err); toast('弹窗初始化失败：' + err.message, 'err'); }
     }
     modal.addEventListener('keydown',event=>{
@@ -143,6 +144,7 @@
   function closeModal(force) {
     if (!state.modal) return true;
     if (!force && state.modal.beforeClose && state.modal.beforeClose() === false) return false;
+    if(state.modal.cleanup)state.modal.cleanup();
     const opener=state.modal.opener;
     const root = $('#modalRoot');
     if (root) root.innerHTML = '';
@@ -334,7 +336,7 @@
     const inStudio = view === 'studio';
     $('#welcome').classList.toggle('hidden', view !== 'welcome');
     $('#studio').classList.toggle('hidden', !inStudio);
-    ['#btnReset', '#btnExport', '#btnEmbed', '#btnReview', '#btnEvidence', '#simpleEdit', '#easyHome', '#livePill'].forEach((sel) => $(sel).classList.toggle('hidden', !inStudio));
+    ['#btnReset', '#btnExport', '#btnEmbed', '#btnReview', '#btnEvidence', '#btnDeliverable', '#simpleEdit', '#easyHome', '#livePill'].forEach((sel) => $(sel).classList.toggle('hidden', !inStudio));
     $('#btnHelp').classList.remove('hidden');
     $('#navStudio').classList.toggle('active', view === 'welcome' || view === 'studio');
     $('#navSamples').classList.remove('active');

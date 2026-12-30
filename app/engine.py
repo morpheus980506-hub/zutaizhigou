@@ -663,7 +663,8 @@ def _build_runtime(devices, points, connections):
 # 5. 主生成流程
 # ---------------------------------------------------------------------------
 
-def generate(payload, mode="auto"):
+def generate(payload, mode="auto", telemetry=None, model_config=None):
+    cfg = ai.get_config() if model_config is None else copy.deepcopy(model_config)
     t_all = time.perf_counter()
     input_check = assurance.preflight(payload)
     if not input_check["ok"]:
@@ -814,13 +815,12 @@ def generate(payload, mode="auto"):
         "connections": connections, "points": points, "pages": pages,
         "runtime": _build_runtime(devices, points, connections),
         "createdAt": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "engine": {"mode": "offline", "label": "离线知识引擎", "model": "", "configured": ai.status()["configured"]},
+        "engine": {"mode": "offline", "label": "离线知识引擎", "model": "", "configured": bool(cfg.get("configured"))},
     }
 
     ai_trace_detail = ""
     ai_applied = []
     t0 = time.perf_counter()
-    cfg = ai.get_config()
     plan = None
     fallback_reason = ""
     if mode == "offline":
@@ -843,7 +843,7 @@ def generate(payload, mode="auto"):
                     "alarms": [{"pointId": a["pointId"], "type": a["type"], "threshold": a["threshold"], "level": a["level"]} for a in _make_alarm_defs(points)],
                 },
             }
-            plan = ai.request_plan(payload_ai, cfg=cfg)
+            plan = ai.request_plan(payload_ai, cfg=cfg, telemetry=telemetry)
             if not isinstance(plan, dict):
                 raise ValueError("模型返回不是对象")
         except Exception as exc:  # 任何异常均降级，保证演示不中断

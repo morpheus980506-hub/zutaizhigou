@@ -23,7 +23,7 @@
   }
 
   function projectId() {
-    var m = location.pathname.match(/\/embed\/(pjt_[a-z0-9]+)/i);
+    var m = location.pathname.match(/\/(?:embed|preview)\/(pjt_[a-z0-9]+)/i);
     return m ? m[1] : '';
   }
 

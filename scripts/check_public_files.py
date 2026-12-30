@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DENIED_DIRS=('data/projects/','data/history/','runtime/','work/','outputs/','docs/verification/','docs/qa/')
-DENIED_FILES={'ai.env','model-profiles.json','model-profiles.tmp','release-manifest.json'}
+DENIED_FILES={'ai.env','model-profiles.json','model-profiles.tmp','experiment-records.json','release-manifest.json'}
 PATTERNS={
     'GitHub token':re.compile(rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})\b'),
     'API token':re.compile(rb'\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b'),
@@ -23,7 +23,7 @@ def main():
     problems=[]
     for name in names:
         parts=Path(name).parts
-        if name.startswith(DENIED_DIRS) or parts[-1] in DENIED_FILES or (parts[-1].startswith('.env') and parts[-1]!='.env.example') or name.endswith(('.zip','.log','.tmp','.pem','.key','.pyc')) or '__pycache__' in parts:
+        if name.startswith(DENIED_DIRS) or parts[-1] in DENIED_FILES or (parts[-1].startswith('.env') and parts[-1]!='.env.example') or name.endswith(('.zip','.dump','.log','.tmp','.pem','.key','.pyc')) or '__pycache__' in parts:
             problems.append((name,'local/generated/sensitive file'))
         raw=subprocess.run(['git','show',':'+name],cwd=ROOT,capture_output=True,check=True).stdout
         for label,pattern in PATTERNS.items():

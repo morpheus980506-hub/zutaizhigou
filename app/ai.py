@@ -7,10 +7,12 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import socket
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -19,7 +21,7 @@ from . import model_profiles
 ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT / "ai.env"
 
-_STATUS_DEFAULT = {"configured": False, "baseUrl": "", "model": "", "label": "离线知识引擎"}
+_STATUS_DEFAULT = {"configured": False, "baseUrl": "", "model": "", "label": "离线知识引擎", "provider": "", "mode": "offline"}
 
 
 def _load_env_file():
@@ -60,12 +62,13 @@ def get_environment_config():
     return {"configured": configured, "base": base, "model": model, "key": key if (key or local) else ("local" if local else "")}
 
 
-def status():
-    cfg = get_config()
+def status(cfg=None):
+    cfg = get_config() if cfg is None else cfg
     if not cfg["configured"]:
         return dict(_STATUS_DEFAULT)
     host = re.sub(r"^https?://", "", cfg["base"]).split("/")[0]
-    return {"configured": True, "baseUrl": host, "model": cfg["model"], "label": cfg.get('name') or f"AI增强 · {cfg['model']}"}
+    return {"configured": True, "baseUrl": host, "model": cfg["model"], "label": cfg.get('name') or f"AI增强 · {cfg['model']}",
+            "provider": host, "mode": "openai_compatible"}
 
 
 SYSTEM_PROMPT = """你是工业自动化监控组态（HMI/SCADA）设计专家，同时熟悉电力、给排水、暖通与工业数据建模。
@@ -108,9 +111,17 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _completion(cfg, messages):
+def _completion(cfg, messages, telemetry=None):
     url = _clean_base(cfg['base'])
+    started = time.perf_counter()
+    if telemetry is not None:
+        telemetry.clear()
+        telemetry.update({"model": cfg.get("model", ""), "endpoint": re.sub(r"^https?://", "", url).split("/")[0], "success": False,
+                          "requestAttempts": 1, "retryCount": 0, "parameters": generation_parameters(cfg)})
     body = {'model': cfg['model'], 'messages': messages}
+    for key in ('temperature', 'top_p'):
+        if cfg.get(key) is not None:
+            body[key] = cfg[key]
     req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'), method='POST')
     req.add_header('Content-Type', 'application/json')
     if cfg['key'] and cfg['key'] != 'local':
@@ -126,6 +137,13 @@ def _completion(cfg, messages):
         raise RuntimeError('模型接口不可达或超时，请检查地址和网络') from None
     try:
         data = json.loads(raw)
+        if telemetry is not None:
+            telemetry.update({"latencyMs": round((time.perf_counter() - started) * 1000, 2),
+                              "responseBytes": len(raw), "success": True})
+            usage = data.get("usage")
+            if isinstance(usage, dict):
+                telemetry["usage"] = {k: v for k, v in usage.items()
+                                      if k in ("prompt_tokens", "completion_tokens", "total_tokens") and type(v) in (int, float)}
         content = data['choices'][0]['message']['content']
         if isinstance(content, list):
             content = ''.join(part.get('text', '') for part in content if isinstance(part, dict))
@@ -146,13 +164,13 @@ def test_profile(pid):
     return {'model': cfg['model'], 'name': cfg.get('name') or cfg['model']}
 
 
-def request_plan(payload, cfg=None):
+def request_plan(payload, cfg=None, telemetry=None):
     """调用 OpenAI 兼容接口。成功返回 plan dict；未配置或失败抛出异常（由引擎降级）。"""
     cfg = get_config() if cfg is None else cfg
     if not cfg["configured"]:
         raise RuntimeError("未配置大模型接口")
     user = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    content = _completion(cfg, [{'role':'system','content':SYSTEM_PROMPT}, {'role':'user','content':user}])
+    content = _completion(cfg, [{'role':'system','content':SYSTEM_PROMPT}, {'role':'user','content':user}], telemetry=telemetry)
     plan = _extract_json(content)
     for key in ("kpis", "trendPoints", "pages", "alarms", "insights"):
         if key in plan and not isinstance(plan[key], list):
@@ -161,3 +179,47 @@ def request_plan(payload, cfg=None):
         if any(not isinstance(row, dict) for row in plan.get(key, [])):
             raise ValueError(f"模型字段 {key} 的条目必须为对象")
     return plan
+
+
+PURE_GENERATION_PROMPT = """你是工业监控组态工程设计模型。这是对照实验中的“纯模型生成组”，不提供规则引擎基线。
+根据用户给出的自然语言需求与设备、连接、点位表，直接输出一个完整 JSON 工程草稿，不要输出解释或 Markdown。
+必须包含 name、industry、requirement、devices、connections、points、pages、alarms 八个字段。
+devices、connections、points 必须保留输入对象的稳定标识，不得虚构点位；points 使用 deviceId 与 tag 标识。
+pages 中每个页面包含 id、name、kind；场景页包含 widgets、edges，总览页包含 kpis，趋势页包含 series。
+所有绑定只能引用输入中存在的设备和点位。告警阈值必须在点位量程内。此结果仅用于实验评估，不会直接发布或控制设备。"""
+
+
+SEMANTIC_PROMPT_VERSION = "semantic-v1"
+PURE_PROMPT_VERSION = "pure-v1"
+
+
+def generation_parameters(cfg=None):
+    """Parameters not sent in the request are explicitly recorded as provider defaults."""
+    cfg = cfg or {}
+    return {"temperature": cfg.get("temperature", "provider_default"), "topP": cfg.get("top_p", "provider_default"),
+            "requestFields": ["model", "messages"] + [k for k in ('temperature', 'top_p') if cfg.get(k) is not None],
+            "note": "未填写的参数使用服务商默认值；填写的参数按快照发送。"}
+
+
+def prompt_metadata():
+    return {
+        "semantic": {"version": SEMANTIC_PROMPT_VERSION, "sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()},
+        "pureModel": {"version": PURE_PROMPT_VERSION, "sha256": hashlib.sha256(PURE_GENERATION_PROMPT.encode("utf-8")).hexdigest()},
+    }
+
+
+def request_pure_generation(payload, cfg=None, telemetry=None):
+    """Evaluation-only generation without a rule-engine baseline.
+
+    The result is never saved as an operable project or used for control.
+    """
+    cfg = get_config() if cfg is None else cfg
+    if not cfg["configured"]:
+        raise RuntimeError("未配置大模型接口")
+    user = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    content = _completion(cfg, [{"role": "system", "content": PURE_GENERATION_PROMPT},
+                                {"role": "user", "content": user}], telemetry=telemetry)
+    result = _extract_json(content)
+    if not isinstance(result, dict):
+        raise ValueError("纯模型生成结果不是 JSON 对象")
+    return result

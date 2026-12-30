@@ -45,6 +45,7 @@
     const options=samples.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===presetId?' selected':'')+'>'+esc((descriptions[s.id] || [s.shortName || s.name])[0])+'</option>').join('');
     const html=S.modalHead('',editing?'编辑项目配置':'新建项目',editing?'保存后更新项目配置。运行参数仍在设备控制区应用。':'选择模板并填写名称，设备和监测项会自动带入。')+
       '<div class="modal-body">'+(!editing?'<label>模板<select class="input" id="simpleScene">'+options+'</select></label>':'')+
+      (!editing?'<div class="simple-card-actions"><button class="ghost-btn" type="button" id="simplePackage">导入标准工程成果包</button></div>':'')+
       '<p class="simple-source" id="simpleSource">正在准备设备…</p><label>项目名称<input class="input" id="simpleTitle" maxlength="120" autocomplete="off"></label><label>生成方式<select class="input" id="simpleMode"><option value="offline">本地规则</option><option value="auto"'+(S.state.health?.ai?.configured?'':' disabled')+'>当前模型接口'+(S.state.health?.ai?.configured?' · '+esc(S.state.health.ai.label):'（请先配置）')+'</option></select></label>'+
       '<details class="simple-options"><summary>监控要求（可选）</summary><div><label>监控要求 <small>已经填好，可按需修改。</small><textarea class="textarea" rows="5" id="simpleRequirement" maxlength="20000"></textarea></label></div></details>'+
       '<details class="simple-options"><summary>调整初始值和告警（可选）</summary><div><p>留空表示自动取值或不设置告警。改完后会检查量程和上下限。</p><div class="simple-point-wrap" id="simplePoints"></div></div></details>'+
@@ -103,6 +104,7 @@
       modal.addEventListener('input',()=>{draft=null;updateSaveState();});
       modal.addEventListener('keydown',event=>{if(event.key==='Enter' && event.target.id==='simpleTitle'){event.preventDefault();if(!$('#simpleGenerate').disabled)$('#simpleGenerate').click();}});
       $('#simpleImport').addEventListener('click',()=>{if(S.closeModal())document.querySelector('#btnImport').click();});
+      if($('#simplePackage')) $('#simplePackage').addEventListener('click',()=>{if(S.closeModal())window.ZWorkflow.importPackage();});
       if($('#simpleAdvanced')) $('#simpleAdvanced').addEventListener('click',()=>{if(S.closeModal())window.ZWorkflow.importInput(clone(input));});
       if(editing) showInput(); else {let previousScene=$('#simpleScene').value;$('#simpleScene').addEventListener('change',()=>{if(dirty()){$('#simpleScene').value=previousScene;feedback('当前表单有修改。请先创建项目，或关闭并放弃修改后再更换模板。',true);return;}previousScene=$('#simpleScene').value;loadScene();});loadScene();}
       $('#simpleGenerate').addEventListener('click',()=>perform(async()=>{

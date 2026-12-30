@@ -193,6 +193,11 @@ def api_tests():
         rst = http_json("POST", f"/api/projects/{pid}/reset", {"baseRevision": 1})
         ok(rst.get("ok") is True and abs(float(rst["liveValues"][target]) - float(next(x for x in p["points"] if x["id"] == target)["init"])) < 0.01,
            "POST /reset 将 VFD01.FREQ 恢复为初始值")
+        blocked = http_json("GET", f"/api/projects/{pid}/embed", expected=403)
+        ok(blocked.get("ok") is False, "未完成人工复核时，嵌入代码接口明确返回 403")
+        reviewed = http_json("POST", f"/api/projects/{pid}/review", {"baseRevision": 1, "reviewer": "自动化测试", "note": "核对仿真配置后执行接口回归", "acknowledged": True, "reviewElapsedSeconds": 3})["project"]
+        ok(reviewed["publication"]["status"] == "published" and reviewed["review"]["reviewElapsedSeconds"] == 3,
+           "人工复核后发布当前配置，并记录参考复核耗时")
         emb = http_json("GET", f"/api/projects/{pid}/embed")
         ok(emb.get("ok") is True and "iframe" in emb.get("snippet", "") and "/embed/" in emb["snippet"],
            "GET /embed 返回 iframe 集成代码与独立访问地址")

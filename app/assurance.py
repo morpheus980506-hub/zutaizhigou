@@ -291,8 +291,8 @@ def changes(before, after):
 
 
 def apply_overrides(project, overrides):
-    if not isinstance(overrides, dict) or set(overrides) - {"pages", "bindings"}:
-        raise ValueError("人工修正仅支持 pages 和 bindings")
+    if not isinstance(overrides, dict) or set(overrides) - {"pages", "bindings", "points"}:
+        raise ValueError("人工修正仅支持 pages、bindings 和 points")
     for row in overrides.get("pages", []):
         if not isinstance(row, dict) or set(row) - {"id", "name"}:
             raise ValueError("页面修正仅支持 id、name")
@@ -310,7 +310,91 @@ def apply_overrides(project, overrides):
         if w is None or row.get("pointId") not in pids:
             raise ValueError("绑定修正引用了不存在的图元或点位")
         w["primaryPointId"] = row["pointId"]
+    point_overrides = overrides.get("points", [])
+    if not isinstance(point_overrides, list):
+        raise ValueError("点位修正必须是数组")
+    for row in point_overrides:
+        if not isinstance(row, dict) or set(row) - {"id", "alarmLow", "alarmHigh"}:
+            raise ValueError("点位修正仅支持 id、alarmLow、alarmHigh")
+        point = next((p for p in project["points"] if p["id"] == row.get("id")), None)
+        if point is None or point.get("kind") != "measure":
+            raise ValueError("告警修正点位不存在或不是测量量")
+        low, high = row.get("alarmLow"), row.get("alarmHigh")
+        for key, value in (("alarmLow", low), ("alarmHigh", high)):
+            if value is not None and not finite(value):
+                raise ValueError(point["id"] + " 的 " + key + " 必须是有限数值或 null")
+            if value is not None and not point["min"] <= float(value) <= point["max"]:
+                raise ValueError(point["id"] + " 的告警阈值超出量程")
+            point[key] = None if value is None else float(value)
+        if point.get("alarmLow") is not None and point.get("alarmHigh") is not None and point["alarmLow"] >= point["alarmHigh"]:
+            raise ValueError(point["id"] + " 的告警下限必须小于上限")
+        raw = next((p for p in project.get("rawInputs", {}).get("points", [])
+                    if p.get("deviceId") == point["deviceId"] and p.get("tag") == point["tag"]), None)
+        if raw is not None:
+            raw["alarmLow"], raw["alarmHigh"] = point.get("alarmLow"), point.get("alarmHigh")
+    if point_overrides:
+        from . import engine
+        project["alarms"] = engine._make_alarm_defs(project["points"])
     return project
+
+
+def impact_analysis(before_input, after_input, before_project, after_project, mode="offline"):
+    """Identify affected objects for controlled incremental merges.
+
+    The compiler may still calculate a candidate for validation; only affected
+    pages are merged into the new revision. AI mode conservatively affects all
+    pages because semantic suggestions can rename or reselect any page.
+    """
+    # Raw point rows normally have deviceId+tag rather than id. Normalize both
+    # sides first so stable semantic IDs are used and no raw row is discarded.
+    from . import engine
+    before_full = engine.normalize_inputs(before_input)
+    after_full = engine.normalize_inputs(after_input)
+    before = {key: before_full.get(key, []) for key in TABLES}
+    after = {key: after_full.get(key, []) for key in TABLES}
+    diff = changes(before, after)
+    page_ids = {p["id"] for p in after_project.get("pages", [])}
+    affected, reasons = set(), []
+    requirement_changed = any(before_input.get(k) != after_input.get(k) for k in ("name", "industry", "requirement"))
+    if mode != "offline" or requirement_changed:
+        affected = set(page_ids)
+        reasons.append("需求或 AI 语义路径变化，全部页面纳入复核")
+    for item in diff["items"]:
+        section, ident = item["path"].split(".", 1)
+        reasons.append(item["path"])
+        affected.add("overview")
+        if section == "points":
+            affected.add("trend")
+            old_row, new_row = item.get("before") or {}, item.get("after") or {}
+            changed_fields = {key for key in set(old_row) | set(new_row)
+                              if key != "id" and old_row.get(key) != new_row.get(key)}
+            # Threshold-only changes do not alter a scene's appearance. Names,
+            # units, ranges, types, owners and tags can affect the scene itself
+            # or its inspector, so every scene must be regenerated.
+            if not changed_fields <= {"alarmLow", "alarmHigh"}:
+                affected.update(p["id"] for p in after_project.get("pages", []) if p.get("kind") == "scene")
+        if section == "connections":
+            affected.update(pid for pid in ("electrical", "process") if pid in page_ids)
+        if section == "devices":
+            rows = [row for row in (item.get("before"), item.get("after")) if isinstance(row, dict)]
+            categories = {row.get("category") for row in rows}
+            if "process" in categories:
+                affected.add("process")
+            if categories - {"process"}:
+                affected.add("electrical")
+    affected &= page_ids
+    return {"count": diff["count"], "items": diff["items"], "affectedPages": sorted(affected),
+            "unaffectedPages": sorted(page_ids - affected), "reasons": reasons[:80],
+            "note": "候选工程仍执行完整校验；合并新版本时仅替换受影响页面，未受影响页面保留原配置。"}
+
+
+def merge_incremental(current, candidate, impact):
+    affected = set(impact.get("affectedPages", []))
+    current_pages = {p["id"]: p for p in current.get("pages", [])}
+    candidate["pages"] = [copy.deepcopy(current_pages.get(p["id"], p)) if p["id"] not in affected else p
+                          for p in candidate.get("pages", [])]
+    candidate["lastImpact"] = copy.deepcopy(impact)
+    return candidate
 
 
 ALIASES = {"设备编号": "id", "设备名称": "name", "设备类型": "type", "所属设备": "deviceId", "点位标签": "tag", "点位名称": "name", "点位类型": "kind", "单位": "unit", "量程下限": "min", "量程上限": "max", "初始值": "init", "告警下限": "alarmLow", "告警上限": "alarmHigh", "可写": "writable", "起点": "from", "终点": "to", "连接类型": "kind", "说明": "label"}

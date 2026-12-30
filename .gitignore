@@ -4,6 +4,7 @@ ai.env
 !.env.example
 data/model-profiles.json
 data/model-profiles.tmp
+data/experiment-records.json
 /data/projects/
 /data/history/
 /runtime/
@@ -16,6 +17,7 @@ __pycache__/
 *.tmp
 *.log
 *.zip
+*.dump
 *.pem
 *.key
 /work/

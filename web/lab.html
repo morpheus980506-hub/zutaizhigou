@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>虚拟设备联调台 · 组态智构</title><link rel="stylesheet" href="/assets/lab.css"></head>
+<body><main><header><div><h1>虚拟设备联调台</h1><p>设备感知层模拟 · MQTT 传输 · PostgreSQL 存储</p></div><span class="mode">虚拟数据 / 只读</span></header>
+<p class="notice">这里的水泵和变压器由电脑模拟。此页面没有设备启停或现场控制入口。</p>
+<section class="pipeline" aria-label="数据链路"><span>虚拟设备</span><b>→</b><span>虚拟边缘网关</span><b>→</b><span>MQTT</span><b>→</b><span>PostgreSQL</span><b>→</b><span>只读面板</span></section>
+<section class="toolbar"><p id="connection" role="status" aria-live="polite">正在读取数据库…</p><button id="refresh" type="button">立即刷新</button><button id="pause" type="button">暂停面板刷新</button></section>
+<p id="counts">尚未取得数据</p><section id="points" class="points" aria-label="设备读数"></section>
+<h2>最近采集记录</h2><p>读数超过 5 秒未更新会标为“已过期”。暂停面板刷新不会停止后台采集。</p>
+<div class="table-wrap"><table><thead><tr><th>采集时刻</th><th>设备</th><th>点位</th><th>数值</th><th>质量</th><th>阈值提示</th></tr></thead><tbody id="history"><tr><td colspan="6">等待数据</td></tr></tbody></table></div>
+<footer>联调数据保存在独立 PostgreSQL 中；原工作台项目库未迁移。当前实验配置没有模拟工业 DMZ、证书或真实硬件接口。</footer>
+</main><script src="/assets/lab.js"></script></body></html>

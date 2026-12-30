@@ -2,14 +2,17 @@
 (function () {
   'use strict';
   const S=window.ZStudio,esc=S.esc;
-  let mode=location.hash==='#/templates'?'templates':'projects';
+  const modes=['projects','templates','review','experiments'];
+  let mode=modes.includes(location.hash.slice(2))?location.hash.slice(2):'projects';
   let ready=false,routing=false,inFlight='';
   const $=selector=>document.querySelector(selector);
   function routeForUI(){return S.state.current && S.state.view==='studio'?'#/project/'+S.state.current.id+'/'+S.state.pageId:'#/'+mode;}
   function syncNavigation(){
     $('#navStudio').classList.toggle('active',mode==='projects' || S.state.view==='studio');
     $('#navTemplates').classList.toggle('active',mode==='templates' && S.state.view==='welcome');
-    if(S.state.view==='welcome')$('#crumbCur').textContent=mode==='templates'?'模板库':'全部项目';
+    $('#navReview').classList.toggle('active',mode==='review' && S.state.view==='welcome');
+    $('#navExperiments').classList.toggle('active',mode==='experiments' && S.state.view==='welcome');
+    if(S.state.view==='welcome')$('#crumbCur').textContent=({templates:'模板库',review:'复核中心',experiments:'对照实验'})[mode] || '全部项目';
   }
   function remember(replace){
     if(!ready || routing)return;
@@ -19,8 +22,30 @@
     syncNavigation();
   }
   function date(text){const d=new Date(text || '');return Number.isNaN(d.getTime())?'—':d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+  function renderCenter(query){
+    const review=mode==='review';
+    $('#workspaceTitle').textContent=review?'复核中心':'对照实验';
+    $('#workspaceDescription').textContent=review?'集中处理 AI 建议、结构检查、告警修正与当前版本发布。':'运行三组同输入实验，分别保存程序原始结果与人工核验数据。';
+    $('#workspaceNew').classList.add('hidden');
+    $('#projectSearch').classList.toggle('hidden',!review);
+    $('#projectSearch').placeholder='搜索待复核工程';
+    $('#projectSearch').setAttribute('aria-label','搜索待复核工程');
+    $('#workspaceCount').textContent=review?S.state.projects.length+' 个工程':S.state.projects.length+' 个可选工程';
+    $('#workspaceEmpty').classList.add('hidden');
+    $('.workspace-footnote').textContent=review?'复核记录仅用于本地工程治理，不代表身份认证、赛事验收或第三方认证。':'软件运行记录不自动等同于真实云端模型、现场设备实测或独立盲测。';
+    if(review){
+      $('#simpleScenarios').className='center-workspace';
+      $('#simpleScenarios').innerHTML=window.ZCenters.reviewHtml(S.state.projects,query);
+    }else window.ZCenters.renderExperiments($('#simpleScenarios'));
+    syncNavigation();
+  }
   function render(){
-    const templates=mode==='templates',query=$('#projectSearch').value.trim().toLowerCase();
+    const query=$('#projectSearch').value.trim().toLowerCase();
+    if(mode==='review'||mode==='experiments'){renderCenter(query);return;}
+    $('#workspaceNew').classList.remove('hidden');
+    $('#projectSearch').classList.remove('hidden');
+    $('.workspace-footnote').textContent='本地仿真工作区。配置修改需保存，设备参数需点击“应用”。';
+    const templates=mode==='templates';
     $('#workspaceTitle').textContent=templates?'模板库':'项目';
     $('#workspaceDescription').textContent=templates?'使用模板会创建一个新项目；已有项目请在“项目”中打开。':'打开已有项目继续使用，或新建项目。';
     $('#projectSearch').placeholder=templates?'搜索模板':'搜索项目名称或行业';
@@ -39,7 +64,7 @@
   }
   function showHome(next){
     if(!S.closeModal())return false;
-    mode=next;S.showWelcome();render();remember();return true;
+    mode=next;S.showWelcome();render();$('#welcome').scrollTop=0;remember();return true;
   }
   async function navigate(){
     const hash=location.hash;
@@ -52,7 +77,7 @@
         if(S.state.current?.id===match[1])await S.switchPage(match[2] || 'overview');
         else if(!await S.openProject(match[1],{pageId:match[2] || 'overview'})){mode='projects';S.showWelcome();}
         if(!S.state.current){mode='projects';S.showWelcome();}
-      } else {mode=hash==='#/templates'?'templates':'projects';S.showWelcome();}
+      } else {const next=hash.slice(2);mode=modes.includes(next)?next:'projects';S.showWelcome();}
       render();
       if(location.hash===hash && location.hash!==routeForUI())history.replaceState({route:routeForUI()},'',routeForUI());
     } finally {routing=false;inFlight='';if(location.hash!==routeForUI())queueMicrotask(navigate);}
@@ -63,8 +88,10 @@
       '<div class="modal-body reset-explanation">这是重置当前模拟运行，不是撤销配置修改。</div><div class="workspace-dialog-actions"><button class="ghost-btn" type="button" data-close>取消</button><button class="primary-btn" type="button" id="confirmSimulationReset">重置仿真</button></div>',
       {size:'small',onMount:modal=>{modal.querySelector('#confirmSimulationReset').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;if(await S.resetScenario())S.closeModal(true);else button.disabled=false;});}});
   }
-  window.ZWorkspace={render,showProjects:()=>showHome('projects'),showTemplates:()=>showHome('templates'),requestReset};
+  window.ZWorkspace={render,showProjects:()=>showHome('projects'),showTemplates:()=>showHome('templates'),showReview:()=>showHome('review'),showExperiments:()=>showHome('experiments'),requestReset};
   $('#navTemplates').addEventListener('click',()=>showHome('templates'));
+  $('#navReview').addEventListener('click',()=>showHome('review'));
+  $('#navExperiments').addEventListener('click',()=>showHome('experiments'));
   $('#goProjects').addEventListener('click',()=>showHome('projects'));
   $('#workspaceNew').addEventListener('click',()=>S.openNewProject());
   $('#projectSearch').addEventListener('input',render);
@@ -74,7 +101,7 @@
     const template=event.target.closest('[data-workspace-template]');
     if(template)S.openNewProject(template.dataset.workspaceTemplate);
   });
-  document.addEventListener('zc:projects',render);
+  document.addEventListener('zc:projects',()=>{window.ZCenters.syncBadges(S.state.projects);render();});
   document.addEventListener('zc:project',()=>{mode='projects';render();remember();});
   document.addEventListener('zc:page',()=>remember());
   document.addEventListener('zc:home',()=>{render();remember();});

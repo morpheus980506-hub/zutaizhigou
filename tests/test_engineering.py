@@ -3,6 +3,7 @@
 Run: python -m unittest discover -s tests -p test_engineering.py -v
 All persistence is redirected to a temporary directory. No real model is called.
 """
+import base64
 import copy
 import io
 import json
@@ -19,7 +20,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app import assurance, engine, workflow
+from app import assurance, engine, workflow, governance, evaluation
 import server
 
 
@@ -195,6 +196,19 @@ class WorkflowHTTPTests(unittest.TestCase):
     def create(self, extras=None):
         return self.request("POST", "/api/generate", dict(sample(), mode="offline", **(extras or {})), 201)["project"]
 
+    def review(self, project, revision=1):
+        return self.request("POST", "/api/projects/" + project["id"] + "/review", {
+            "baseRevision": revision, "reviewer": "自动化验收", "note": "核对测试配置后发布当前版本",
+            "acknowledged": True, "reviewElapsedSeconds": 2})["project"]
+
+    def create_ai_draft(self):
+        baseline = self.create()
+        candidate = copy.deepcopy(baseline)
+        candidate["summary"] = candidate["summary"] + " AI 辅助补充说明。"
+        governance.prepare_ai(candidate, baseline)
+        server.save_project(candidate)
+        return server.load_project(baseline["id"])
+
     def test_complete_revision_review_restore_lifecycle(self):
         p = self.create()
         path = "/api/projects/" + p["id"]
@@ -245,11 +259,26 @@ class WorkflowHTTPTests(unittest.TestCase):
         raw = self.request("GET", "/api/projects/" + p["id"] + "/evidence", raw=True)
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             manifest = json.loads(z.read("manifest.json"))
+            self.assertEqual(manifest["appVersion"], server.VERSION)
+            self.assertIn(server.VERSION, z.read("README.txt").decode("utf-8"))
             import hashlib
             for name, expected in manifest["files"].items():
                 self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(), expected)
             self.assertEqual(json.loads(z.read("input.json")), p["rawInputs"])
             self.assertEqual(json.loads(z.read("audit.json"))["errors"], 0)
+
+    def test_standard_package_http_round_trip_creates_pending_draft(self):
+        p = self.create({"overrides": {"pages": [{"id": "overview", "name": "成果包人工总览"}], "bindings": []}})
+        self.review(p)
+        raw = self.request("GET", "/api/projects/" + p["id"] + "/package", raw=True)
+        imported = self.request("POST", "/api/import/package", {"archiveBase64": base64.b64encode(raw).decode("ascii")})
+        self.assertFalse(imported["source"]["reviewInherited"])
+        created = self.request("POST", "/api/generate", dict(imported["input"], mode="offline", overrides=imported["overrides"]), 201)["project"]
+        self.assertNotEqual(created["id"], p["id"])
+        self.assertEqual(created["pages"][0]["name"], "成果包人工总览")
+        self.assertEqual(created["review"]["status"], "pending")
+        self.assertEqual(created["publication"]["status"], "draft")
+        self.request("GET", "/api/projects/" + created["id"] + "/embed", expected=403)
 
     def test_import_export_overrides(self):
         p = self.create({"overrides": {"pages": [{"id": "overview", "name": "人工修正总览"}], "bindings": []}})
@@ -302,13 +331,129 @@ class WorkflowHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('GET',path)['project']['id'],p['id'])
         with urllib.request.urlopen(self.base) as response:self.assertEqual(response.headers['Content-Security-Policy'],"frame-ancestors 'self'")
 
+    def test_publication_gate_and_revision_invalidation(self):
+        p = self.create(); path = "/api/projects/" + p["id"]
+        self.request("GET", path + "/embed", expected=403)
+        self.request("GET", "/embed/" + p["id"], expected=403, raw=True)
+        self.request("GET", "/portal-demo/" + p["id"], expected=403, raw=True)
+        self.request("GET", "/preview/" + p["id"], raw=True)
+        published = self.review(p)
+        self.assertEqual(published["review"]["reviewElapsedSeconds"], 2)
+        self.request("GET", path + "/embed")
+        self.request("GET", "/embed/" + p["id"], raw=True)
+        draft = self.request("POST", path + "/preview", {"baseRevision": 1, "note": "验证修改后发布自动失效"})
+        self.request("POST", path + "/commit", {"baseRevision": 1, "draftId": draft["draftId"]})
+        self.request("GET", path + "/embed", expected=403)
+
+    def test_publication_fingerprint_detects_configuration_change(self):
+        p = self.create(); self.review(p)
+        changed = server.load_project(p["id"]); changed["title"] = "复核后被改变的标题"
+        server.save_project(changed)
+        self.request("GET", "/api/projects/" + p["id"] + "/embed", expected=403)
+
+    def test_ai_suggestions_require_complete_human_decisions(self):
+        p = self.create_ai_draft(); path = "/api/projects/" + p["id"]
+        sid = p["aiSuggestions"][0]["id"]
+        self.request("POST", path + "/review", {"baseRevision": 1, "reviewer": "测试", "note": "不能跳过建议处理", "acknowledged": True}, 422)
+        self.request("POST", path + "/ai-decisions", {"baseRevision": 1, "reviewer": "测试", "decisions": []}, 422)
+        self.request("POST", path + "/ai-decisions", {"baseRevision": 1, "reviewer": "测试", "decisions": [{"id": sid, "status": "rejected", "reason": ""}]}, 422)
+        resolved = self.request("POST", path + "/ai-decisions", {"baseRevision": 1, "reviewer": "测试", "decisions": [{"id": sid, "status": "accepted", "reason": "语义说明准确"}]})["project"]
+        self.assertEqual(resolved["revision"], 2)
+        self.assertEqual(resolved["aiReview"]["accepted"], 1)
+        self.assertEqual(resolved["publication"]["status"], "draft")
+        self.review(resolved, 2)
+        self.request("GET", path + "/embed")
+
+    def test_ai_reject_and_modify_restore_or_apply_explicit_value(self):
+        rejected = self.create_ai_draft(); sid = rejected["aiSuggestions"][0]["id"]
+        original = rejected["aiSuggestions"][0]["before"]
+        result = self.request("POST", "/api/projects/" + rejected["id"] + "/ai-decisions", {"baseRevision": 1, "reviewer": "测试", "decisions": [{"id": sid, "status": "rejected", "reason": "不需要补充说明"}]})["project"]
+        self.assertEqual(result["summary"], original)
+        modified = self.create_ai_draft(); sid = modified["aiSuggestions"][0]["id"]
+        result = self.request("POST", "/api/projects/" + modified["id"] + "/ai-decisions", {"baseRevision": 1, "reviewer": "测试", "decisions": [{"id": sid, "status": "modified", "modified": "人工确认的工程摘要", "reason": "压缩模型表述"}]})["project"]
+        self.assertEqual(result["summary"], "人工确认的工程摘要")
+
+    def test_alarm_override_updates_raw_input_and_rules(self):
+        p = self.create({"overrides": {"points": [{"id": "G01.P", "alarmLow": None, "alarmHigh": 300}]}})
+        point = next(row for row in p["points"] if row["id"] == "G01.P")
+        raw = next(row for row in p["rawInputs"]["points"] if row["deviceId"] == "G01" and row["tag"] == "P")
+        self.assertEqual((point["alarmLow"], point["alarmHigh"]), (None, 300.0))
+        self.assertEqual(raw["alarmHigh"], 300.0)
+        self.assertTrue(any(a["pointId"] == "G01.P" and a["threshold"] == 300 for a in p["alarms"]))
+        self.assertFalse(any(a["pointId"] == "G01.P" and a["type"] == "low" for a in p["alarms"]))
+        before = len(list(server.PROJECTS_DIR.glob("*.json")))
+        self.request("POST", "/api/generate", dict(sample(), mode="offline", overrides={"points": [{"id": "G01.P", "alarmLow": 410, "alarmHigh": 420}]}), 422)
+        self.assertEqual(len(list(server.PROJECTS_DIR.glob("*.json"))), before)
+
+    def test_incremental_impact_distinguishes_threshold_and_semantic_changes(self):
+        p = self.create(); path = "/api/projects/" + p["id"]
+        threshold_input = copy.deepcopy(p["rawInputs"])
+        next(row for row in threshold_input["points"] if row["deviceId"] == "G01" and row["tag"] == "P")["alarmHigh"] = 340
+        preview = self.request("POST", path + "/preview", {"baseRevision": 1, "input": threshold_input, "mode": "offline", "note": "仅调整功率告警阈值"})
+        impact = preview["project"]["lastImpact"]
+        self.assertIn("overview", impact["affectedPages"]); self.assertIn("trend", impact["affectedPages"])
+        self.assertIn("electrical", impact["unaffectedPages"]); self.assertIn("process", impact["unaffectedPages"])
+        before_scene = next(pg for pg in p["pages"] if pg["id"] == "process")
+        after_scene = next(pg for pg in preview["project"]["pages"] if pg["id"] == "process")
+        self.assertEqual(before_scene, after_scene)
+        semantic_input = copy.deepcopy(p["rawInputs"])
+        next(row for row in semantic_input["points"] if row["deviceId"] == "G01" and row["tag"] == "P")["name"] = "进线总有功功率"
+        preview = self.request("POST", path + "/preview", {"baseRevision": 1, "input": semantic_input, "mode": "offline", "note": "修改点位名称联动场景"})
+        self.assertIn("process", preview["project"]["lastImpact"]["affectedPages"])
+        self.assertIn("electrical", preview["project"]["lastImpact"]["affectedPages"])
+
     def test_embedded_title_escaped(self):
         p = self.create()
         p["title"] = 'test" onload="bad'
         server.save_project(p)
+        self.review(p)
         data = self.request("GET", "/api/projects/" + p["id"] + "/embed")
         self.assertIn("&quot;", data["snippet"])
         self.assertNotIn('onload="bad', data["snippet"])
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_three_group_mock_and_optional_cost(self):
+        baseline = engine.generate(sample(), mode="offline")
+        enhanced = copy.deepcopy(baseline); enhanced["engine"] = dict(baseline["engine"], mode="ai")
+        pure_draft = {"name": "纯模型实验", "industry": "测试", "requirement": "监测压力",
+                      "devices": [{"id": "D1", "name": "压力表"}], "connections": [],
+                      "points": [{"deviceId": "D1", "tag": "P", "name": "压力", "kind": "measure", "min": 0, "max": 10}],
+                      "pages": [{"id": "overview", "name": "总览", "kind": "overview", "kpis": ["D1.P"]}],
+                      "alarms": [{"pointId": "D1.P", "type": "high", "threshold": 8}]}
+        pure_draft['devices'] = copy.deepcopy(baseline['devices'])
+        pure_draft['points'] = copy.deepcopy(baseline['points'])
+        pure_draft['pages'][0]['kpis'] = [baseline['points'][0]['id']]
+        pure_draft['alarms'] = []
+        def fake_generate(payload, mode="auto", telemetry=None, model_config=None):
+            if telemetry is not None: telemetry.update({"usage": {"total_tokens": 100}, "success": True})
+            return copy.deepcopy(enhanced if mode == "auto" else baseline)
+        def fake_pure(payload, telemetry=None, cfg=None):
+            telemetry.update({"usage": {"total_tokens": 50}, "success": True})
+            return copy.deepcopy(pure_draft)
+        with patch.object(evaluation.ai, "status", return_value={"configured": True}), \
+             patch.object(evaluation.ai, "get_config", return_value={"configured": True, "base": "http://localhost", "model": "mock", "key": ""}), \
+             patch.object(evaluation.engine, "generate", side_effect=fake_generate), \
+             patch.object(evaluation.ai, "request_pure_generation", side_effect=fake_pure):
+            result = evaluation.compare_three(sample(), .02)
+        self.assertTrue(result["baseline"]["firstGenerationSuccess"])
+        self.assertTrue(result["enhanced"]["firstGenerationSuccess"])
+        self.assertTrue(result["pureModel"]["firstGenerationSuccess"])
+        self.assertEqual(result["pureModel"]["bindingAccuracy"], 1.0)
+        self.assertAlmostEqual(result["enhanced"]["estimatedCost"], .002)
+        self.assertAlmostEqual(result["pureModel"]["estimatedCost"], .001)
+        self.assertFalse(result["pureModel"]["artifactRetained"])
+        self.assertEqual(result["experiment"]["runsPerGroup"], 1)
+        self.assertTrue(result["startedAt"] and result["finishedAt"])
+        for key in ("baseline", "enhanced", "pureModel"):
+            self.assertTrue(result[key]["startedAt"] and result[key]["finishedAt"])
+
+    def test_pure_model_bad_binding_is_not_repaired(self):
+        draft = {"name": "x", "industry": "x", "requirement": "x", "devices": [{"id": "D1"}], "connections": [],
+                 "points": [{"deviceId": "D1", "tag": "P"}], "pages": [{"id": "overview", "name": "总览", "kpis": ["GHOST.P"]}], "alarms": []}
+        result = evaluation.assess_pure_model(draft)
+        self.assertFalse(result["ok"]); self.assertEqual(result["bindingAccuracy"], 0)
+        self.assertIn("GHOST.P", result["issues"][0]["message"])
 
 
 if __name__ == "__main__":
